@@ -9,6 +9,8 @@ export function fitTitles(selector: string, minPx = 18): void {
         size -= 1;
         el.style.fontSize = `${size}px`;
       }
+      // The final size, for neighbours that line up with the heading (see NewsCard).
+      el.parentElement?.style.setProperty('--fit-size', `${size}px`);
     }
   };
   // A font that has just loaded is only used for the next frame, so measure after two frames.
