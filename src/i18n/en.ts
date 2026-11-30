@@ -273,7 +273,7 @@ const en = {
   },
   players: {
     title: 'Registered players',
-    lead: 'The list is synced with the official entry list on chess-results.com.',
+    lead: 'The list is synced with the official entry list on chess-results.com. Updated every 2 hours.',
     empty: 'The list will appear here once registration opens.',
     colNo: 'No.',
     colTitle: 'Title',
@@ -281,7 +281,6 @@ const en = {
     colFed: 'Fed',
     colRating: 'Rating',
     officialList: 'Official list on chess-results.com',
-    updated: 'Last updated',
   },
   guests: {
     title: 'Guests',

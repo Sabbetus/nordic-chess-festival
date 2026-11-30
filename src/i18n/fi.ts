@@ -274,7 +274,7 @@ const fi: Messages = {
   },
   players: {
     title: 'Rekisteröityneet pelaajat',
-    lead: 'Luettelo vastaa chess-results.comin virallista osallistujaluetteloa.',
+    lead: 'Luettelo vastaa chess-results.comin virallista osallistujaluetteloa. Päivitetään kahden tunnin välein.',
     empty: 'Luettelo ilmestyy tähän, kun rekisteröityminen aukeaa.',
     colNo: 'Nro',
     colTitle: 'Arvonimi',
@@ -282,7 +282,6 @@ const fi: Messages = {
     colFed: 'Maa',
     colRating: 'Vahvuusluku',
     officialList: 'Virallinen luettelo chess-results.comissa',
-    updated: 'Päivitetty',
   },
   guests: {
     title: 'Kutsuvieraat',
