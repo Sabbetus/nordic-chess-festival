@@ -157,10 +157,10 @@ const jsonLd = [
   <!-- NEWS -->
   <section class="section">
     <div class="container">
-      <div class="section-head">
+      <div class="section-head news-head">
         <div class="head-text">
           <p class="eyebrow rule">{m.nav.news}</p>
-          <h2>{h.newsTitle}</h2>
+          <h2 class="sr-only">{h.newsTitle}</h2>
         </div>
         <a class="btn btn-ghost btn-sm" href={localePath(lang, '/news/')}>{m.news.allNews}</a>
       </div>
@@ -264,6 +264,8 @@ const jsonLd = [
   /* ---------- Sections ---------- */
   .surface { background: linear-gradient(180deg, var(--surface) 0%, rgba(17, 17, 17, 0.4) 100%); }
   .section-head h2 { font-size: var(--text-h2-lg); }
+  /* The news header is only the small label and the button, so they are centred on each other. */
+  .news-head { align-items: center; }
   .head-text { max-width: 62rem; display: grid; gap: var(--space-3); }
   .head-text .lead { margin-top: var(--space-2); max-width: 52rem; }
   .guest-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); --guest-aspect: 4 / 5; }
