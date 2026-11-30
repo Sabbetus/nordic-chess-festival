@@ -265,7 +265,7 @@ const fi: Messages = {
       free: 'Suurmestarit pelaavat ilmaiseksi, joten maksettavaa ei ole.',
       nextTitle: 'Mitä seuraavaksi',
       next: [
-        'Lisäämme sinut [[players:Pelaajat-sivulle]] ja viralliseen osallistujaluetteloon [[results:chess-results.comissa]]. Tämä tehdään yleensä alle 48 tunnissa.',
+        'Näet nimesi [[players:Pelaajat-sivulla]], kun olemme lisänneet sinut viralliseen osallistujaluetteloon chess-resultsissa. Tämä tehdään yleensä alle 48 tunnissa, ja sivu päivittyy kahden tunnin välein.',
         'Varmista osallistumisesi joko verkossa tai paikan päällä lauantaina 12. kesäkuuta 2027 [[regulations:kilpailumääräysten]] mukaisesti.',
       ],
       contact: 'Kysyttävää tai muutoksia rekisteröitymiseesi? Kirjoita osoitteeseen info@nordicchess.fi.',

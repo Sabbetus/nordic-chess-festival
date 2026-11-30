@@ -156,3 +156,5 @@ Stefánsson
 Šulskis
 FIDE-vahvuusluvusta
 chess-resultsin
+Pelaajat-sivulla
+chess-resultsissa
