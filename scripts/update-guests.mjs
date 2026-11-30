@@ -6,13 +6,13 @@
 //
 // The ratings come from the site's own lookup (/api/fide/<id>), so they are exactly the numbers the registration form
 // shows. Run it after the monthly list has been uploaded; the Worker picks up a new list within about 5 minutes.
-// Environment: SITE_URL (default: the test site).
+// Environment: SITE_URL (default: the live site).
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { applyRating, readGuest } from './guest-ratings.mjs';
 
 const DIR = new URL('../src/content/guests/', import.meta.url);
-const site = (process.env.SITE_URL || 'https://nordic-chess-festival.henry-b55.workers.dev').replace(/\/$/, '');
+const site = (process.env.SITE_URL || 'https://nordicchess.fi').replace(/\/$/, '');
 const checkOnly = process.argv.includes('--check');
 const mi = process.argv.indexOf('--month');
 const wantMonth = mi > 0 ? process.argv[mi + 1] : null;
