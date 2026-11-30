@@ -1,18 +1,18 @@
 ---
 title: Registration has opened
 date: 2026-12-01
-summary: "Registration is now open for the Nordic Chess Festival, 12–20 June 2027 in Kangasala, Finland: a nine-round open tournament with a guaranteed prize pool of 10 000 € and a line-up of guests led by Nigel Short and Eric Rosen."
+summary: "Registration is now open for the Nordic Chess Festival, 12–20 June 2027 in Kangasala, Finland: a nine-round open tournament with a guaranteed prize pool of 10 000 € and a line-up of guests led by Nigel Short and Eric Rosen."
 ---
 
 Registration for the first Nordic Chess Festival is now open. The festival will be played on **12–20 June 2027** at Kangasala Areena in Kangasala, right next to Tampere in Finland.
 
 ## Main Event
 
-The Main Event is a nine-round open tournament with one round per day, rated by both FIDE and the Finnish federation, with GM, IM, WGM and WIM norms possible. The **10 000 € prize pool is guaranteed**, with prizes for the best woman, junior and senior and rating tier prizes, so there is something to play for at every level.
+The Main Event is a nine-round open tournament with one round per day, rated by both FIDE and the Finnish federation, with GM, IM, WGM and WIM norms possible. The **10 000 € prize pool is guaranteed**, with prizes for the best woman, junior and senior and rating tier prizes, so there is something to play for at every level.
 
 ## Guests
 
-The festival brings players and chess personalities to Kangasala for the whole week:
+The festival brings internationally known players to Kangasala:
 
 - **GM Nigel Short**, former World Championship challenger
 - **IM Eric Rosen**, one of the best-known chess streamers in the world

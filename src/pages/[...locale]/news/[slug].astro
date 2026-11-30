@@ -49,6 +49,11 @@ const jsonLd = {
 <style>
   .article { border-top: 0; }
   .back { font-size: var(--text-sm); color: var(--muted); display: inline-block; margin-bottom: var(--space-5); }
-  h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-block: var(--space-3) var(--space-6); }
+  h1 { font-size: clamp(2.25rem, 5vw, 4rem); margin-block: var(--space-3) var(--space-6); white-space: nowrap; }
   .body { color: var(--white); font-size: var(--text-lg); }
 </style>
+
+<script>
+  import { fitTitles } from '../../../lib/fitTitle';
+  fitTitles('article h1');
+</script>

@@ -54,6 +54,8 @@ const items = (await getCollection("news"))
 </style>
 
 <script>
+  import { fitTitles } from '../../../lib/fitTitle';
+  fitTitles('.news h3');
   // Articles beyond the first nine are hidden until "Show more" is used. Without script (see the noscript style) they all show.
   const PAGE = 9;
   const grid = document.querySelector<HTMLElement>('[data-news-grid]');

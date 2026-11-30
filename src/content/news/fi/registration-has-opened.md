@@ -8,11 +8,11 @@ Ilmoittautuminen ensimmäiseen Nordic Chess Festivaliin on nyt auki. Festivaali 
 
 ## Pääturnaus
 
-Pääturnaus on yhdeksänkierroksinen avoin turnaus, jossa pelataan yksi kierros päivässä. Turnaus lasketaan sekä FIDEn että Suomen vahvuuslukuihin, ja siinä on mahdollista saavuttaa FIDEn arvonimikiinnityksiä (SM, KvM, NSM ja NKvM). **Palkintopotti 10 000 € on taattu**, ja palkintoja jaetaan parhaalle naiselle, nuorelle ja seniorille sekä vahvuusluokittain, joten jokaisella tasolla on pelattavaa.
+Pääturnaus on yhdeksänkierroksinen avoin turnaus, jossa pelataan yksi kierros päivässä. Turnaus lasketaan sekä FIDEn että Suomen vahvuuslukuihin, ja siinä on mahdollista saavuttaa FIDEn arvonimikiinnityksiä (SM, KvM, NSM ja NKvM). **Palkintopotti on vähintään 10 000 €**, ja palkintoja jaetaan parhaalle naiselle, nuorelle ja seniorille sekä vahvuusluokittain, joten jokaisella tasolla on pelattavaa.
 
 ## Vieraat
 
-Festivaali tuo Kangasalle pelaajia ja shakkipersoonia koko viikoksi:
+Festivaali tuo Kangasalle kansainvälisesti tunnettuja pelaajia:
 
 - **SM Nigel Short**, entinen maailmanmestaruushaastaja
 - **KvM Eric Rosen**, yksi maailman tunnetuimmista shakin striimaajista
@@ -30,4 +30,4 @@ Tampereen ja Kangasalan yhteistyöhotellit tarjoavat festivaalin pelaajille erik
 
 Osallistumismaksu riippuu pelaajan FIDE-vahvuusluvusta. Kaikki, jotka maksavat **31.1.2027** mennessä, saavat early bird -alennuksen, ja nuorilla ja senioreilla on oma alennuksensa. Suurmestarit pelaavat ilmaiseksi. Näet oman maksusi ja voit ilmoittautua [ilmoittautumissivulla](/fi/register/).
 
-Tapaamme Kangasalla kesäkuussa!
+Nähdään Kangasalla kesäkuussa!

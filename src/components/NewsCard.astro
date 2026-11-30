@@ -36,7 +36,7 @@ const Content = variant === 'teaser' ? (await render(entry)).Content : null;
   .stretch::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
   .stretch:focus-visible { outline: none; }
   .stretch:focus-visible::after { outline: 2px solid var(--ice); outline-offset: 3px; }
-  .news h3 { margin: 0; }
+  .news h3 { margin: 0; white-space: nowrap; }
   .summary { color: var(--muted); flex: 1; }
 
   /* The start of the article, fading out so that it invites a click to read the rest. */
@@ -60,7 +60,7 @@ const Content = variant === 'teaser' ? (await render(entry)).Content : null;
     background: radial-gradient(120% 90% at 0% 0%, var(--ice-dim), transparent 60%), linear-gradient(160deg, var(--surface-2), var(--surface));
     border-color: var(--line-strong);
   }
-  .featured h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; }
+  .featured h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.15; }
   .featured .summary { font-size: var(--text-lg); max-width: 40rem; }
 
   /* A featured article with the whole row to itself (the only one so far): title on the left, the text on the right. */
@@ -69,7 +69,7 @@ const Content = variant === 'teaser' ? (await render(entry)).Content : null;
       display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); grid-template-rows: auto auto 1fr auto; column-gap: var(--space-7, 4rem); align-items: start;
     }
     :global(.news-grid > .featured:only-child) > :not(.teaser):not(.summary), :global(.news-grid > .first:only-child) > .featured > :not(.teaser):not(.summary) { grid-column: 1; }
-    :global(.news-grid > .featured:only-child) > :is(.teaser, .summary), :global(.news-grid > .first:only-child) > .featured > :is(.teaser, .summary) { grid-column: 2; grid-row: 1 / -1; align-self: stretch; }
+    :global(.news-grid > .featured:only-child) > :is(.teaser, .summary), :global(.news-grid > .first:only-child) > .featured > :is(.teaser, .summary) { grid-column: 2; grid-row: 2 / -1; align-self: stretch; }
     :global(.news-grid > .featured:only-child) > .more, :global(.news-grid > .first:only-child) > .featured > .more { grid-row: 4; align-self: end; }
   }
 </style>

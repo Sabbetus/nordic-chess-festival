@@ -365,3 +365,9 @@ const jsonLd = [
     if (row) row.hidden = true;
   });
 </script>
+
+<script>
+  // The news headings stay on one line (see NewsCard).
+  import { fitTitles } from '../../lib/fitTitle';
+  fitTitles('.news h3');
+</script>
