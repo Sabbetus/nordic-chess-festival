@@ -78,7 +78,7 @@ const sideEvents = defineCollection({
 // Competition regulations: one Markdown file per language (en.md, fi.md).
 const regulations = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/regulations' }),
-  schema: z.object({ title: z.string(), preliminary: z.boolean().default(false) }),
+  schema: z.object({ title: z.string() }),
 });
 
 // Privacy policy: one Markdown file per language (en.md, fi.md).

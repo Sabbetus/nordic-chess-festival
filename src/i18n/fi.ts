@@ -162,7 +162,6 @@ const fi: Messages = {
     prizegiving: 'Palkintojenjako',
     until: 'asti',
     regulationsTitle: 'Kilpailumääräykset',
-    preliminary: 'Nämä ovat alustavat kilpailumääräykset. Lopullinen versio julkaistaan ennen pääturnausta, ja muutokset ilmoitetaan täällä.',
   },
   register: {
     title: 'Rekisteröityminen',

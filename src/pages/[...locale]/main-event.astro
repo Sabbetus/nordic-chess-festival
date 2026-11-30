@@ -110,7 +110,6 @@ const jsonLd = {
       <div class="section-head">
         <h2>{t.regulationsTitle}</h2>
       </div>
-      {regs!.data.preliminary && <p class="notice-line">{t.preliminary}</p>}
       <div class="regs">
         <nav class="toc" aria-label={t.regulationsTitle}>
           <ul>
@@ -146,7 +145,6 @@ const jsonLd = {
   @media (max-width: 520px) { .info-card dl > div { grid-template-columns: 1fr; gap: 0.2rem; } }
   .small { font-size: var(--text-sm); }
   .warn { margin-top: var(--space-5); }
-  .notice-line { color: var(--muted); border-left: 2px solid var(--ice); padding-left: var(--space-4); margin-bottom: var(--space-6); max-width: 44rem; }
   .regs { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: var(--space-7); align-items: start; }
   .toc { position: sticky; top: calc(var(--header-h) + 1.5rem); }
   .toc ul { list-style: none; display: grid; gap: var(--space-2); border-left: 1px solid var(--line); }

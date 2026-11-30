@@ -161,7 +161,6 @@ const en = {
     prizegiving: 'Prize-giving ceremony',
     until: 'until',
     regulationsTitle: 'Competition regulations',
-    preliminary: 'These are the preliminary regulations. The final version will be published before the Main Event, and changes will be announced here.',
   },
   register: {
     title: 'Registration',
