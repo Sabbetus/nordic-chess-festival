@@ -2,14 +2,17 @@
 
 Tick these off before nordicchess.fi goes live. Details for the registration items are in `registration-setup.md`.
 
+**The order of the launch itself, with the DNS records to carry over and the way back, is in `launch-day.md`.** Verified on the test site on 30 Nov 2026: security policy clean on all pages, FIDE lookup in a browser, the Russia/Belarus block, the admin API and the language redirect (see the top of that file).
+
 ## Site
 
 - [ ] **Remove `noindex`.** The test site hides itself from search engines through `PUBLIC_NOINDEX=true`. Remove it (or set it to `false`) in both places:
   - Cloudflare build variables (Worker settings, Build)
   - `.github/workflows/deploy.yml` (the `PUBLIC_NOINDEX: 'true'` line)
   Then check a live page: its source must not contain `<meta name="robots" content="noindex">`, and PageSpeed's "Page is blocked from indexing" warning is gone.
-- [ ] Merge to `main`, switch Cloudflare's production branch back to `main`, and point nordicchess.fi at Cloudflare (see `README.md`).
-- [ ] Replace or remove all `placeholder: true` content (news, guests, side events). Placeholders are already `noindex` and out of the sitemap, but should not be public.
+- [ ] **Move the DNS of nordicchess.fi to Cloudflare** (today it is at Euronic, pointing to GitHub Pages, with Google Workspace email: the MX, SPF, DKIM and DMARC records must be copied first, see `launch-day.md`). Takes hours to propagate, so do it the day before.
+- [ ] Merge to `main`, switch Cloudflare's production branch back to `main`, and point nordicchess.fi at Cloudflare (see `README.md` and `launch-day.md`). Tag the current `main` as `teaser-final` first.
+- [x] Replace or remove all `placeholder: true` content (news, guests, side events): the sample news item is removed, guests and side events have none. News shows its empty state until the first real item.
 - [ ] **Regulations: 1:1 check against the final documents.** The organisers will send the final regulation documents (Finnish and English). Compare them line by line with the Main Event page (`src/content/regulations/fi.md` and `en.md`): every section, the schedule, time control, tie-breaks, rules, the officials and contact details (names, emails, phone numbers: the phone numbers were added in `1c5b556` and may be missing from the original), and remove the `preliminary: true` flag and the "preliminary regulations" notice once they match.
 - [ ] Travel & stay: final content, hotel details and bus times.
 - [ ] December: add the online booking code of Hotel H28 and Hotelli Kuohu to the Travel & stay page (it currently says the code is coming in December and that booking is by email or phone) and remove the "coming in December" notice. Also revisit the bus pick-up wording once the stops are known.
@@ -24,7 +27,7 @@ Tick these off before nordicchess.fi goes live. Details for the registration ite
 - [ ] Turn on Stripe's receipt emails for live payments (Settings, Customer emails, successful payments). Sandbox payments never send emails, so this can only be checked with a real payment.
 - [ ] Enable the payment methods in live mode (cards, Apple Pay, Google Pay, MobilePay, Klarna).
 - [ ] Check the order of the payment methods in the live Stripe Checkout (the sandbox list is different, so this can only be judged in live mode). Klarna is the most expensive method (about 2.99 % + €0.40, against about 1.5 % + €0.25–0.36 for cards and MobilePay, see Stripe's Finland pricing), so keep it as the last option. The code does not set the methods or their order: they come from the Stripe dashboard (Settings, Payment methods). If the dashboard cannot make Klarna last, the order has to be set in the Checkout Session code instead.
-- [ ] Delete the test registrations: `DELETE FROM registrations;` in the D1 console.
+- [ ] Delete the test registrations: `DELETE FROM registrations;` in the D1 console (and again after the real test payment).
 - [ ] Put `/admin/*` and `/api/admin/*` behind Cloudflare Access (named organiser emails only).
 - [ ] Turn on the Turnstile bot check (`TURNSTILE_SECRET` secret and `PUBLIC_TURNSTILE_SITEKEY` build variable) and add the rate-limit rule for `/api/fide/*`.
 - [ ] Set `ADMIN_TOKEN` to a fresh long random value and keep it in the organisers' password manager.
@@ -32,7 +35,7 @@ Tick these off before nordicchess.fi goes live. Details for the registration ite
   Setup details (docs/registration-setup.md, "FIDE list"): bucket `ncf-fide`, GitHub secrets `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, variable `SITE_URL`, and `fide-refresh.yml` merged to `main` (the monthly schedule only runs from there). Check that `/api/health` shows `registration: true` and the current `fideMonth`.
 - [x] Privacy policy: final version written (includes Cloudflare Web Analytics, the hosting provider and the bot check); `draft: false`. Still worth a last read by the organisers: the retention periods (12 months, 6 years for accounting) and the note about minors.
 - [ ] Accountant: confirm the non-VAT assumption and the refund and receipt handling.
-- [ ] Russia and Belarus block (decision of the Finnish Chess Federation): confirm the wording with the Federation. Players with the neutral FIDE federation code (`FID`) are allowed to play (decided). Test with a Russian or Belarusian FIDE ID on the live site.
+- [ ] Russia and Belarus block (decision of the Finnish Chess Federation): confirm the wording with the Federation. Players with the neutral FIDE federation code (`FID`) are allowed to play (decided). Verified on the test site (a Russian ID is refused before anything is stored); repeat on the live site.
 - [ ] Full test round on the live site with a real small payment, then refund it.
 - [ ] Check that the Stripe webhook shows 200 responses in the event deliveries.
 
