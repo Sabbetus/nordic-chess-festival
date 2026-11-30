@@ -11,16 +11,16 @@
   * { box-sizing: border-box; margin: 0; }
   body { width: 1200px; height: 630px; background: #0a0a0a; position: relative; overflow: hidden; font-family: 'DM Sans', sans-serif; color: #f0ede8; }
   .glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 20% 0%, rgba(126,200,227,.15), transparent 70%); }
-  .eyebrow { position: absolute; left: 64px; top: 46px; font-size: 20px; letter-spacing: .22em; text-transform: uppercase; color: #f0ede8; font-weight: 400; }
+  .eyebrow { position: absolute; left: 64px; top: 40px; font-size: 20px; letter-spacing: .22em; text-transform: uppercase; color: #f0ede8; font-weight: 400; }
   .eyebrow b { font-family: 'DejaVu Sans', sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0; margin-right: 12px; }
-  h1 { position: absolute; left: 64px; top: 84px; font-family: 'Newsreader', serif; font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -.012em; white-space: nowrap; }
+  h1 { position: absolute; left: 64px; top: 92px; font-family: 'Newsreader', serif; font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -.012em; white-space: nowrap; }
   h1 span { color: #7ec8e3; font-weight: 300; }
   /* Under the logo: the key facts in one line, and the address on the right. */
-  .line { position: absolute; left: 64px; right: 64px; top: 214px; display: flex; justify-content: space-between; align-items: baseline; font-size: 24px; color: #b0b0b0; font-weight: 300; }
+  .line { position: absolute; left: 64px; right: 64px; top: 226px; display: flex; justify-content: space-between; align-items: baseline; font-size: 23px; color: #b0b0b0; font-weight: 300; }
   .line b { color: #f0ede8; font-weight: 500; }
   .line .url { color: #7ec8e3; font-weight: 500; letter-spacing: .04em; }
   /* Guests: four colour photos across the bottom, as on the front page's guest cards. */
-  .guests { position: absolute; left: 0; right: 0; bottom: 0; height: 362px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .guests { position: absolute; left: 0; right: 0; bottom: 0; height: 350px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .g { position: relative; overflow: hidden; background: #181818; }
   .g img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .g::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,10,.95) 0%, rgba(10,10,10,.5) 30%, transparent 55%); }
@@ -31,7 +31,7 @@
 <div class="glow"></div>
 <p class="eyebrow"><b>♛</b>Kangasala, Finland · 12–20 June 2027</p>
 <h1>Nordic <span>Chess</span> Festival</h1>
-<p class="line"><span><b>9 rounds</b> · open to all · <b>10&nbsp;000&nbsp;€</b> prize pool</span><span class="url">nordicchess.fi</span></p>
+<p class="line"><span><b>9 rounds</b> · FIDE rated, <b>title norms</b> possible · <b>10&nbsp;000&nbsp;€</b> guaranteed prize pool</span><span class="url">nordicchess.fi</span></p>
 <div class="guests">
   <div class="g"><img src="../src/assets/guests/nigel-short.jpg" style="object-position: 58% 40%"><p class="name"><small>GM · Eng</small><b>Nigel Short</b></p></div>
   <div class="g"><img src="../src/assets/guests/eric-rosen.jpg" style="object-position: 50% 26%"><p class="name"><small>IM · USA</small><b>Eric Rosen</b></p></div>
