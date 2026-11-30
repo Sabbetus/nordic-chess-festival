@@ -21,7 +21,7 @@ Requires Node 22.12 or newer.
 | Guest profiles (GMs, content creators) | `src/content/guests/*.yaml`, photos in `src/assets/guests/` |
 | News | `src/content/news/<lang>/<slug>.md` (same slug in each language) |
 | FAQ, side events | `src/content/faq/`, `src/content/side-events/` |
-| Registered players (synced hourly from chess-results by `.github/workflows/players-sync.yml`, or `npm run players:sync`) | `src/data/registered-players.json` |
+| Registered players (synced every two hours from chess-results by `.github/workflows/players-sync.yml`, or `npm run players:sync`) | `src/data/registered-players.json` |
 | Pages | `src/pages/[...locale]/` (English at `/`, Finnish at `/fi/`) |
 | Design tokens, global styles | `src/styles/global.css` |
 | The old teaser | `teaser/index.html` (not part of the build) |
