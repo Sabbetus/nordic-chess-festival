@@ -34,17 +34,16 @@ The site is built and hosted with Cloudflare Workers Builds (static assets). `wr
 
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
-- Build variables: `NODE_VERSION=22`, and `PUBLIC_NOINDEX=true` on test and preview deployments
-  (adds `noindex` to every page; remove it at launch). Cloudflare Web Analytics (cookie-free statistics) is set up
-  as Cloudflare's automatic setup for the domain, so `PUBLIC_CF_ANALYTICS_TOKEN` stays unset on the live site too (it exists for
-  the manual snippet; setting it together with automatic setup counts every visit twice).
+- Build variables: `NODE_VERSION=22` and `PUBLIC_TURNSTILE_SITEKEY` (the Turnstile widget on the registration form).
+  `PUBLIC_NOINDEX=true` adds `noindex` to every page: use it only on test and preview deployments, never on the live site.
+  Cloudflare Web Analytics (cookie-free statistics) is set up as Cloudflare's automatic setup for the domain, so
+  `PUBLIC_CF_ANALYTICS_TOKEN` stays unset on the live site too (it exists for the manual snippet; setting it together with
+  automatic setup counts every visit twice).
 
 Production branch is set in Cloudflare under Settings > Builds > Branch control.
 
-Until launch the production branch is the development branch (`claude/stoic-franklin-e6jw9t`), so the
-stable `workers.dev` address always shows the latest new site while `main` still holds the teaser.
-At launch: merge to `main`, switch the production branch back to `main`, remove `PUBLIC_NOINDEX`,
-and point nordicchess.fi at Cloudflare. The full list is in `docs/launch-checklist.md`.
+The production branch is `main`, and nordicchess.fi is served by the Worker. The old teaser is kept in `teaser/` (and in the
+git tag `teaser-final`). The launch steps are in `docs/launch-day.md` and `docs/launch-checklist.md`.
 
 ## Finnish texts
 

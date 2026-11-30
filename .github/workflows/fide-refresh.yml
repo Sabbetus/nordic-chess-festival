@@ -26,7 +26,7 @@ on:
     - cron: '7 * 2-3 * *'
     - cron: '17 */6 4-31 * *'
   push:
-    branches: [claude/stoic-franklin-e6jw9t]
+    branches: [main]
     paths: [scripts/fide-list.mjs, scripts/build-fide.mjs, scripts/upload-fide.mjs, scripts/sigv4.mjs, .github/workflows/fide-refresh.yml]
   workflow_dispatch:
     inputs:
@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 30
     env:
       HAS_SECRETS: ${{ secrets.R2_ACCOUNT_ID != '' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' }}
-      SITE_URL: ${{ vars.SITE_URL || 'https://nordic-chess-festival.henry-b55.workers.dev' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://nordicchess.fi' }}
     steps:
       - name: Check for R2 secrets
         if: env.HAS_SECRETS != 'true'
