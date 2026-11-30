@@ -3,8 +3,7 @@
 <!-- The share picture (public/preview.jpg, 1200 x 630): rendered by scripts/generate-preview.mjs with the site's own fonts and
      the guests' photos, in the style of the site's front page. -->
 <style>
-  @font-face { font-family: 'Newsreader'; src: url('../public/fonts/newsreader-latin-400.woff2') format('woff2'); font-weight: 400; }
-  @font-face { font-family: 'Newsreader'; src: url('../public/fonts/newsreader-latin-300.woff2') format('woff2'); font-weight: 300; }
+  @font-face { font-family: 'Gilda Display'; src: url('../public/fonts/gilda-display-latin.woff2') format('woff2'); font-weight: 400; size-adjust: 90%; }
   @font-face { font-family: 'DM Sans'; src: url('../public/fonts/dm-sans-v17-latin-300.woff2') format('woff2'); font-weight: 300; }
   @font-face { font-family: 'DM Sans'; src: url('../public/fonts/dm-sans-v17-latin-regular.woff2') format('woff2'); font-weight: 400; }
   @font-face { font-family: 'DM Sans'; src: url('../public/fonts/dm-sans-v17-latin-500.woff2') format('woff2'); font-weight: 500; }
@@ -13,8 +12,8 @@
   .glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 20% 0%, rgba(126,200,227,.15), transparent 70%); }
   .eyebrow { position: absolute; left: 64px; top: 40px; font-size: 20px; letter-spacing: .22em; text-transform: uppercase; color: #f0ede8; font-weight: 400; }
   .eyebrow b { font-family: 'DejaVu Sans', sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0; margin-right: 12px; }
-  h1 { position: absolute; left: 64px; top: 92px; font-family: 'Newsreader', serif; font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -.012em; white-space: nowrap; }
-  h1 span { color: #7ec8e3; font-weight: 300; }
+  h1 { position: absolute; left: 64px; top: 92px; font-family: 'Gilda Display', serif; font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -.012em; white-space: nowrap; }
+  h1 span { color: #7ec8e3; }
   /* Under the logo: the key facts in one line, and the address on the right. */
   .line { position: absolute; left: 64px; right: 64px; top: 218px; display: flex; justify-content: space-between; align-items: baseline; font-size: 23px; color: #b0b0b0; font-weight: 300; }
   .line b { color: #f0ede8; font-weight: 500; }
@@ -28,7 +27,7 @@
   .g::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,10,.95) 0%, rgba(10,10,10,.5) 30%, transparent 55%); }
   .g .name { position: absolute; left: 22px; right: 14px; bottom: 18px; z-index: 1; }
   .g .name small { display: block; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #7ec8e3; margin-bottom: 4px; }
-  .g .name b { font-family: 'Newsreader', serif; font-weight: 400; font-size: 28px; line-height: 1.1; white-space: nowrap; }
+  .g .name b { font-family: 'Gilda Display', serif; font-weight: 400; font-size: 28px; line-height: 1.1; white-space: nowrap; }
 </style>
 <div class="glow"></div>
 <p class="eyebrow"><b>♛</b>Kangasala, Finland · 12–20 June 2027</p>

@@ -71,7 +71,7 @@ const Content = variant === 'teaser' ? (await render(entry)).Content : null;
     :global(.news-grid > .featured:only-child) > :not(.teaser):not(.summary), :global(.news-grid > .first:only-child) > .featured > :not(.teaser):not(.summary) { grid-column: 1; }
     :global(.news-grid > .featured:only-child) > :is(.teaser, .summary), :global(.news-grid > .first:only-child) > .featured > :is(.teaser, .summary) { grid-column: 2; grid-row: 2 / -1; align-self: stretch;
       /* The top of the text lines up with the top of the heading's small letters (its x-height), not with the taller capital and ascenders. */
-      margin-top: calc(0.384 * var(--fit-size, clamp(2rem, 3.4vw, 3rem)) - 0.55rem); }
+      margin-top: calc(0.52 * var(--fit-size, clamp(2rem, 3.4vw, 3rem)) - 0.69rem); }
     :global(.news-grid > .featured:only-child) > .more, :global(.news-grid > .first:only-child) > .featured > .more { grid-row: 4; align-self: end; }
   }
 </style>

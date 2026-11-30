@@ -48,10 +48,10 @@ const here = (p: string) => (path === p || (p !== '/' && path.startsWith(p)) ? '
   .bar { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
   .logo {
     /* Same look as the large title on the front page: mixed case, light upright "Chess". */
-    font-family: var(--font-display); font-size: 1.95rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1;
+    font-family: var(--font-display); font-size: 2.05rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1;
     color: var(--white); white-space: nowrap; position: relative; z-index: 2;
   }
-  .logo span { color: var(--ice); font-style: normal; font-weight: 300; }
+  .logo span { color: var(--ice); font-style: normal; font-weight: 400; }
   .logo:hover { color: var(--white); }
   .nav { display: flex; align-items: center; gap: var(--space-6); }
   .nav ul { display: flex; list-style: none; gap: 1.25rem; }
@@ -88,7 +88,7 @@ const here = (p: string) => (path === p || (p !== '/' && path.startsWith(p)) ? '
   /* Phones: the same logo style, sized to take about the room the old one did, and shrinking a little on the narrowest
      screens so the menu button is never squeezed. */
   @media (max-width: 700px) {
-    .logo { font-size: clamp(1.35rem, 6.8vw, 1.7rem); }
+    .logo { font-size: clamp(1.42rem, 7.1vw, 1.8rem); }
   }
 </style>
 
