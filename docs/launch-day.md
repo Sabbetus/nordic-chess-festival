@@ -71,7 +71,7 @@ Do **not** set `TURNSTILE_SECRET` or the Stripe live secrets on the Worker yet: 
 3. **(you) Build variables** (Worker, Settings, Build): **remove** `PUBLIC_NOINDEX`; add `PUBLIC_CF_ANALYTICS_TOKEN`
    (A2) and `PUBLIC_TURNSTILE_SITEKEY` (A3). Trigger a build.
 4. **(Claude) Launch commit** (prepared as the branch `launch`, based on the current work): the GitHub deploy workflow stops forcing `noindex`
-   and deploys from `main`; the FIDE workflow's push trigger moves to `main`; the chess-results link is set; README text.
+   and deploys from `main`; the FIDE workflow's push trigger moves to `main`; README text. (The chess-results link is already set in `src/data/site.ts`.)
 5. **(you) Test registrations out:** D1 console, `DELETE FROM registrations;`.
 6. **(you) Attach the domain.** Delete the conflicting DNS records for `nordicchess.fi` and `www` (the GitHub ones), then
    Worker, Settings, Domains & Routes, Add custom domain: `nordicchess.fi` and `www.nordicchess.fi`. **This is the moment the
