@@ -1,0 +1,44 @@
+# Copies the entry list from chess-results.com into the Players page, automatically, every hour.
+#
+# scripts/sync-players.mjs reads the starting-rank list of the Main Event (chessResultsUrl in src/data/site.ts) and rewrites
+# src/data/registered-players.json when the list has changed. A change is committed to the deploy branch, which publishes
+# the site again. If chess-results cannot be read, the run fails and the page keeps showing the last list.
+# It can also be started by hand (Actions tab, "Sync players from chess-results", Run workflow).
+# Scheduled workflows only run from the default branch, so this file must be merged there to run by itself.
+name: Sync players from chess-results
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: players-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the entry list
+        run: node scripts/sync-players.mjs
+      - name: Commit the new list
+        run: |
+          if git diff --quiet -- src/data/registered-players.json; then
+            echo "The list has not changed."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data/registered-players.json
+            git commit -m "Players: update the entry list from chess-results"
+            git pull --rebase
+            git push
+          fi

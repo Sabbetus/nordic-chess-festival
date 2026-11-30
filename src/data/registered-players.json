@@ -1,1 +1,83 @@
-{ "updatedAt": null, "players": [] }
+{
+  "updatedAt": "2026-11-30T22:13:39.203Z",
+  "players": [
+    {
+      "name": "Short, Nigel D",
+      "fed": "ENG",
+      "title": "GM",
+      "rating": 2594
+    },
+    {
+      "name": "Nybäck, Tomi",
+      "fed": "FIN",
+      "title": "GM",
+      "rating": 2570
+    },
+    {
+      "name": "Keinänen, Toivo",
+      "fed": "FIN",
+      "title": "IM",
+      "rating": 2508
+    },
+    {
+      "name": "Karttunen, Mika",
+      "fed": "FIN",
+      "title": "IM",
+      "rating": 2483
+    },
+    {
+      "name": "Rasmussen, Allan Stig",
+      "fed": "DEN",
+      "title": "GM",
+      "rating": 2475
+    },
+    {
+      "name": "Sipilä, Vilka",
+      "fed": "FIN",
+      "title": "IM",
+      "rating": 2475
+    },
+    {
+      "name": "Chatalbashev, Boris",
+      "fed": "DEN",
+      "title": "GM",
+      "rating": 2470
+    },
+    {
+      "name": "Sulskis, Sarunas",
+      "fed": "LTU",
+      "title": "GM",
+      "rating": 2458
+    },
+    {
+      "name": "Sivanandan, Bodhana",
+      "fed": "ENG",
+      "title": "FM",
+      "rating": 2414
+    },
+    {
+      "name": "Stefansson, Hannes",
+      "fed": "ISL",
+      "title": "GM",
+      "rating": 2401
+    },
+    {
+      "name": "Rosen, Eric",
+      "fed": "USA",
+      "title": "IM",
+      "rating": 2377
+    },
+    {
+      "name": "Keinänen, Anastasia",
+      "fed": "FIN",
+      "title": "WIM",
+      "rating": 2225
+    },
+    {
+      "name": "Prado, Alexandra",
+      "fed": "BOL",
+      "title": "WCM",
+      "rating": 1855
+    }
+  ]
+}

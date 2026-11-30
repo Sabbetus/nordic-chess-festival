@@ -12,6 +12,7 @@
     "fide:build": "node scripts/build-fide.mjs",
     "fide:upload": "node scripts/upload-fide.mjs",
     "guests:update": "node scripts/update-guests.mjs",
+    "players:sync": "node scripts/sync-players.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test \"tests/**/*.test.ts\"",
