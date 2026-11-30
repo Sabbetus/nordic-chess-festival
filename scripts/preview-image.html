@@ -16,8 +16,10 @@
   h1 { position: absolute; left: 64px; top: 92px; font-family: 'Newsreader', serif; font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -.012em; white-space: nowrap; }
   h1 span { color: #7ec8e3; font-weight: 300; }
   /* Under the logo: the key facts in one line, and the address on the right. */
-  .line { position: absolute; left: 64px; right: 64px; top: 226px; display: flex; justify-content: space-between; align-items: baseline; font-size: 23px; color: #b0b0b0; font-weight: 300; }
+  .line { position: absolute; left: 64px; right: 64px; top: 218px; display: flex; justify-content: space-between; align-items: baseline; font-size: 23px; color: #b0b0b0; font-weight: 300; }
   .line b { color: #f0ede8; font-weight: 500; }
+  .line .tag { font-size: 30px; color: #f0ede8; }
+  .line em { font-style: normal; color: #7ec8e3; }
   .line .url { color: #7ec8e3; font-weight: 500; letter-spacing: .04em; }
   /* Guests: four colour photos across the bottom, as on the front page's guest cards. */
   .guests { position: absolute; left: 0; right: 0; bottom: 0; height: 350px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -31,7 +33,7 @@
 <div class="glow"></div>
 <p class="eyebrow"><b>♛</b>Kangasala, Finland · 12–20 June 2027</p>
 <h1>Nordic <span>Chess</span> Festival</h1>
-<p class="line"><span><b>9 rounds</b> · FIDE rated, <b>title norms</b> possible · <b>10&nbsp;000&nbsp;€</b> guaranteed prize pool</span><span class="url">nordicchess.fi</span></p>
+<p class="line"><span class="tag">Grandmasters, content creators <em>and you, across the board</em></span><span class="url">nordicchess.fi</span></p>
 <div class="guests">
   <div class="g"><img src="../src/assets/guests/nigel-short.jpg" style="object-position: 58% 40%"><p class="name"><small>GM · Eng</small><b>Nigel Short</b></p></div>
   <div class="g"><img src="../src/assets/guests/eric-rosen.jpg" style="object-position: 50% 26%"><p class="name"><small>IM · USA</small><b>Eric Rosen</b></p></div>
