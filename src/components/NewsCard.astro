@@ -1,28 +1,75 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
 import { localePath, formatDate, messages, type Locale } from '../i18n/utils';
 
-interface Props { entry: CollectionEntry<'news'>; lang: Locale; featured?: boolean }
-const { entry, lang, featured = false } = Astro.props;
+interface Props {
+  entry: CollectionEntry<'news'>;
+  lang: Locale;
+  featured?: boolean;
+  /** 'teaser' shows the start of the article text with a fade; 'summary' shows the short summary. */
+  variant?: 'teaser' | 'summary';
+}
+const { entry, lang, featured = false, variant = 'teaser' } = Astro.props;
 const m = messages[lang];
 const slug = entry.id.split('/')[1];
+const Content = variant === 'teaser' ? (await render(entry)).Content : null;
 ---
 
-<a class:list={['card', 'news', { featured }]} href={localePath(lang, `/news/${slug}/`)}>
+<article class:list={['card', 'news', { featured }]}>
   <p class="eyebrow">
     {formatDate(lang, entry.data.date)}{entry.data.placeholder && ` · ${m.guests.placeholderBadge}`}
   </p>
-  <h3>{entry.data.title}</h3>
-  <p class="summary">{entry.data.summary}</p>
-  <span class="more">{m.common.readMore} →</span>
-</a>
+  <h3><a class="stretch" href={localePath(lang, `/news/${slug}/`)}>{entry.data.title}</a></h3>
+  {Content ? (
+    <div class="teaser" inert aria-hidden="true"><Content /></div>
+  ) : (
+    <p class="summary">{entry.data.summary}</p>
+  )}
+  <span class="more" aria-hidden="true">{m.common.readMore} <span class="arrow">→</span></span>
+</article>
 
 <style>
-  .news { display: grid; gap: var(--space-3); align-content: start; }
+  .news { position: relative; display: flex; flex-direction: column; gap: var(--space-3); }
+  .news:hover { border-color: var(--ice-border); transform: translateY(-2px); }
+  /* The whole card is the link (the title's link stretches over it), so links inside the teaser text are not clickable. */
+  .stretch { color: inherit; }
+  .stretch::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+  .stretch:focus-visible { outline: none; }
+  .stretch:focus-visible::after { outline: 2px solid var(--ice); outline-offset: 3px; }
   .news h3 { margin: 0; }
-  .summary { color: var(--muted); }
-  .more { margin-top: var(--space-2); font-size: var(--text-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ice); }
-  .featured { padding: var(--box-pad); align-content: end; min-height: 18rem; background: linear-gradient(160deg, var(--surface-2), var(--surface)); border-color: var(--line-strong); }
+  .summary { color: var(--muted); flex: 1; }
+
+  /* The start of the article, fading out so that it invites a click to read the rest. */
+  .teaser {
+    position: relative; flex: 1; overflow: hidden; max-height: 9.5rem; color: var(--muted); font-size: var(--text-sm); line-height: 1.6;
+    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  }
+  .featured .teaser { max-height: 15rem; font-size: 1rem; max-width: 42rem; }
+  .teaser :global(*) { margin: 0; font-size: inherit; font-family: inherit; font-weight: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
+  .teaser :global(p), .teaser :global(ul) { margin-bottom: 0.7em; }
+  .teaser :global(h2) { color: var(--white); font-weight: 500; margin-top: 0.4em; margin-bottom: 0.2em; }
+  .teaser :global(ul) { padding-left: 1.1rem; }
+  .teaser :global(strong) { color: var(--white); font-weight: 500; }
+
+  .more { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: var(--space-2); font-size: var(--text-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ice); }
+  .more .arrow { transition: transform 0.25s var(--ease); }
+  .news:hover .more .arrow { transform: translateX(4px); }
+
+  .featured {
+    padding: var(--box-pad); justify-content: flex-end; min-height: 18rem;
+    background: radial-gradient(120% 90% at 0% 0%, var(--ice-dim), transparent 60%), linear-gradient(160deg, var(--surface-2), var(--surface));
+    border-color: var(--line-strong);
+  }
   .featured h3 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; }
   .featured .summary { font-size: var(--text-lg); max-width: 40rem; }
+
+  /* A featured article with the whole row to itself (the only one so far): title on the left, the text on the right. */
+  @media (min-width: 801px) {
+    :global(.news-grid > .featured:only-child), :global(.news-grid > .first:only-child) > .featured {
+      display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); grid-template-rows: auto auto 1fr auto; column-gap: var(--space-7, 4rem); align-items: start;
+    }
+    :global(.news-grid > .featured:only-child) > :not(.teaser):not(.summary), :global(.news-grid > .first:only-child) > .featured > :not(.teaser):not(.summary) { grid-column: 1; }
+    :global(.news-grid > .featured:only-child) > :is(.teaser, .summary), :global(.news-grid > .first:only-child) > .featured > :is(.teaser, .summary) { grid-column: 2; grid-row: 1 / -1; align-self: stretch; }
+    :global(.news-grid > .featured:only-child) > .more, :global(.news-grid > .first:only-child) > .featured > .more { grid-row: 4; align-self: end; }
+  }
 </style>

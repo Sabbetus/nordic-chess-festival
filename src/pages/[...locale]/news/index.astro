@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import PageHero from "../../../components/PageHero.astro";
+import NewsCard from "../../../components/NewsCard.astro";
 import Newsletter from "../../../components/Newsletter.astro";
 import { localeStaticPaths, localePath, messages } from "../../../i18n/utils";
 export function getStaticPaths() { return localeStaticPaths(); }
@@ -26,11 +27,9 @@ const items = (await getCollection("news"))
         <noscript set:html={'<style>[data-more][hidden]{display:block !important}</style>'} />
         <div class="news-grid" data-news-grid>
           {items.map((i, idx) => (
-            <a class="card" href={localePath(lang, `/news/${i.id.split("/")[1]}/`)} data-more={idx >= PAGE ? "" : undefined} hidden={idx >= PAGE ? true : undefined}>
-              <p class="eyebrow">{formatDate(lang, i.data.date)}</p>
-              <h3 role="heading" aria-level="2">{i.data.title}</h3>
-              <p>{i.data.summary}</p>
-            </a>
+            <div class:list={[{ first: idx === 0 }]} data-more={idx >= PAGE ? "" : undefined} hidden={idx >= PAGE ? true : undefined}>
+              <NewsCard entry={i} lang={lang} featured={idx === 0} variant="summary" />
+            </div>
           ))}
         </div>
         {items.length > PAGE && (
@@ -46,6 +45,9 @@ const items = (await getCollection("news"))
 <style>
   /* Three columns on desktop (3 x 3 first), fewer on narrower screens. */
   .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+  .news-grid > div { display: flex; flex-direction: column; }
+  .news-grid > div > :global(.card) { flex: 1; }
+  .news-grid > .first { grid-column: 1 / -1; }
   .more-row { justify-content: center; margin-top: var(--space-6); }
   @media (max-width: 900px) { .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .news-grid { grid-template-columns: 1fr; } }

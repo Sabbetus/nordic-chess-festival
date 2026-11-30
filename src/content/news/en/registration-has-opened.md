@@ -1,16 +1,14 @@
 ---
-title: Registration for the Nordic Chess Festival has opened
+title: Registration has opened
 date: 2026-12-01
 summary: "Registration is now open for the Nordic Chess Festival, 12–20 June 2027 in Kangasala, Finland: a nine-round open tournament with a guaranteed prize pool of 10 000 € and a line-up of guests led by Nigel Short and Eric Rosen."
 ---
 
 Registration for the first Nordic Chess Festival is now open. The festival will be played on **12–20 June 2027** at Kangasala Areena in Kangasala, right next to Tampere in Finland.
 
-## The tournament
+## Main Event
 
-The Main Event is a nine-round open tournament in a single group, with one round per day. The time control is 90 minutes for 40 moves plus 30 minutes, with 30 seconds added per move from the start. The tournament is FIDE and Finnish (selo) rated, and GM, IM, WGM and WIM norms are possible. The prize pool is **10 000 € guaranteed**, with prizes for the best woman, junior and senior and rating tier prizes, so there is something to play for at every level.
-
-There are also side events around the Main Event, and a daily bus transfer between central Tampere and the venue is available.
+The Main Event is a nine-round open tournament with one round per day, rated by both FIDE and the Finnish federation, with GM, IM, WGM and WIM norms possible. The **10 000 € prize pool is guaranteed**, with prizes for the best woman, junior and senior and rating tier prizes, so there is something to play for at every level.
 
 ## Guests
 
@@ -23,6 +21,10 @@ The festival brings players and chess personalities to Kangasala for the whole w
 - **WCM Alexandra Prado**, popular chess content creator from Bolivia
 
 They are joined by grandmasters Šarūnas Šulskis, Boris Chatalbashev, Allan Stig Rasmussen and Hannes Hlífar Stefánsson, and by Finnish champions Mika Karttunen and Toivo Keinänen. See all the [guests](/guests/).
+
+## Accommodation
+
+Partner hotels in Tampere and Kangasala offer special rates for festival players, and a daily bus runs between central Tampere and the venue. See [Travel & stay](/travel/) for the hotels and how to book.
 
 ## Register now
 

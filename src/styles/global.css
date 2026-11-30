@@ -134,7 +134,8 @@ p { text-wrap: pretty; }
 .prose { color: var(--muted); max-width: 44rem; }
 .prose h2, .prose h3 { margin-top: var(--space-6); margin-bottom: var(--space-3); color: var(--white); }
 .prose a { text-decoration: underline; text-underline-offset: 3px; }
-.prose ul { padding-left: 1.25rem; }
+.prose ul, .prose ol { padding-left: 1.25rem; }
+.prose :where(ul, ol) + *, .prose p + :where(ul, ol) { margin-top: var(--space-4); }
 .prose li + li { margin-top: var(--space-2); }
 .num { font-variant-numeric: tabular-nums lining-nums; }
 
