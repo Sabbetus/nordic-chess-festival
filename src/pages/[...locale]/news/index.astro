@@ -28,7 +28,7 @@ const items = (await getCollection("news"))
         <div class="news-grid" data-news-grid>
           {items.map((i, idx) => (
             <div class:list={[{ first: idx === 0 }]} data-more={idx >= PAGE ? "" : undefined} hidden={idx >= PAGE ? true : undefined}>
-              <NewsCard entry={i} lang={lang} featured={idx === 0} variant="summary" />
+              <NewsCard entry={i} lang={lang} featured={idx === 0} />
             </div>
           ))}
         </div>
