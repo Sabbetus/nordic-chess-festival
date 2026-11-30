@@ -158,3 +158,4 @@ FIDE-vahvuusluvusta
 chess-resultsin
 Pelaajat-sivulla
 chess-resultsissa
+KvM-arvonimelle
