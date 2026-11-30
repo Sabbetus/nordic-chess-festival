@@ -274,8 +274,8 @@ const en = {
   players: {
     title: 'Registered players',
     // {link} becomes a link to the tournament on chess-results.com.
-    lead: 'The list is synced with the official entry list on {link}. Updated every 2 hours.',
-    leadLink: 'chess-results.com',
+    lead: 'Full player list of the Main Event. The list is synced with the official entry list on {link}. Updated every 2 hours.',
+    leadLink: 'chess-results',
     empty: 'The list will appear here once registration opens.',
     colNo: 'No.',
     colTitle: 'Title',

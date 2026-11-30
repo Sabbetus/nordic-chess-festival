@@ -275,8 +275,8 @@ const fi: Messages = {
   players: {
     title: 'Rekisteröityneet pelaajat',
     // {link} becomes a link to the tournament on chess-results.com.
-    lead: 'Luettelo vastaa {link} virallista osallistujaluetteloa. Päivitetään kahden tunnin välein.',
-    leadLink: 'chess-results.comin',
+    lead: 'Pääturnauksen koko pelaajaluettelo. Luettelo vastaa {link} virallista osallistujaluetteloa. Päivitetään kahden tunnin välein.',
+    leadLink: 'chess-resultsin',
     empty: 'Luettelo ilmestyy tähän, kun rekisteröityminen aukeaa.',
     colNo: 'Nro',
     colTitle: 'Arvonimi',

@@ -155,3 +155,4 @@ Sivanandan
 Stefánsson
 Šulskis
 FIDE-vahvuusluvusta
+chess-resultsin
