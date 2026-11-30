@@ -9,6 +9,8 @@ const m = messages[lang];
 import registered from "../../data/registered-players.json";
 import { site } from "../../data/site";
 const p = m.players;
+// The font has no tabular figures (its "1" is half as wide as the other digits), so in the number columns each digit gets a box of
+// the same width and the numbers line up digit by digit. The real number is kept for screen readers.
 const list = registered.players as { title?: string; name: string; fed: string; rating?: number }[];
 ---
 
@@ -38,11 +40,11 @@ const list = registered.players as { title?: string; name: string; fed: string; 
             <tbody>
               {list.map((pl, i) => (
                 <tr>
-                  <td class="col-num">{i + 1}</td>
+                  <td class="col-num"><span class="sr-only">{i + 1}</span><span aria-hidden="true">{[...String(i + 1)].map((d) => <span class="d">{d}</span>)}</span></td>
                   <td>{pl.title ? titleLabel(lang, pl.title) : ''}</td>
                   <th scope="row">{pl.name}</th>
                   <td>{pl.fed}</td>
-                  <td class="col-num">{pl.rating ?? ''}</td>
+                  <td class="col-num">{pl.rating && <><span class="sr-only">{pl.rating}</span><span aria-hidden="true">{[...String(pl.rating)].map((d) => <span class="d">{d}</span>)}</span></>}</td>
                 </tr>
               ))}
             </tbody>
@@ -55,6 +57,7 @@ const list = registered.players as { title?: string; name: string; fed: string; 
 
 <style>
   /* The list is as wide as its content (not the whole page), with tight rows. */
+  .players .d { display: inline-block; width: 0.65em; text-align: center; }
   .players { width: fit-content; max-width: 100%; }
   .players table { width: auto; }
   .players th, .players td { padding: 0.55rem 1.5rem; }
