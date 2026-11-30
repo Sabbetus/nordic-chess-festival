@@ -5,48 +5,36 @@
 <style>
   @font-face { font-family: 'Newsreader'; src: url('../public/fonts/newsreader-latin-400.woff2') format('woff2'); font-weight: 400; }
   @font-face { font-family: 'Newsreader'; src: url('../public/fonts/newsreader-latin-300.woff2') format('woff2'); font-weight: 300; }
-  @font-face { font-family: 'Newsreader'; src: url('../public/fonts/newsreader-latin-ext-400.woff2') format('woff2'); font-weight: 400; unicode-range: U+0100-02AF, U+1E00-1EFF; }
   @font-face { font-family: 'DM Sans'; src: url('../public/fonts/dm-sans-v17-latin-300.woff2') format('woff2'); font-weight: 300; }
   @font-face { font-family: 'DM Sans'; src: url('../public/fonts/dm-sans-v17-latin-regular.woff2') format('woff2'); font-weight: 400; }
   @font-face { font-family: 'DM Sans'; src: url('../public/fonts/dm-sans-v17-latin-500.woff2') format('woff2'); font-weight: 500; }
   * { box-sizing: border-box; margin: 0; }
   body { width: 1200px; height: 630px; background: #0a0a0a; position: relative; overflow: hidden; font-family: 'DM Sans', sans-serif; color: #f0ede8; }
-  /* Guests: a 2 x 2 block of colour photos on the right, as on the front page's guest cards. */
-  .guests { position: absolute; right: 0; top: 0; bottom: 0; width: 600px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; }
+  .glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 20% 0%, rgba(126,200,227,.15), transparent 70%); }
+  .eyebrow { position: absolute; left: 64px; top: 46px; font-size: 20px; letter-spacing: .22em; text-transform: uppercase; color: #f0ede8; font-weight: 400; }
+  .eyebrow b { font-family: 'DejaVu Sans', sans-serif; font-weight: 400; font-size: 24px; letter-spacing: 0; margin-right: 12px; }
+  h1 { position: absolute; left: 64px; top: 84px; font-family: 'Newsreader', serif; font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -.012em; white-space: nowrap; }
+  h1 span { color: #7ec8e3; font-weight: 300; }
+  /* Under the logo: the key facts in one line, and the address on the right. */
+  .line { position: absolute; left: 64px; right: 64px; top: 214px; display: flex; justify-content: space-between; align-items: baseline; font-size: 24px; color: #b0b0b0; font-weight: 300; }
+  .line b { color: #f0ede8; font-weight: 500; }
+  .line .url { color: #7ec8e3; font-weight: 500; letter-spacing: .04em; }
+  /* Guests: four colour photos across the bottom, as on the front page's guest cards. */
+  .guests { position: absolute; left: 0; right: 0; bottom: 0; height: 362px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .g { position: relative; overflow: hidden; background: #181818; }
   .g img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .g::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,10,.95) 0%, rgba(10,10,10,.5) 32%, transparent 58%); }
-  .g .name { position: absolute; left: 20px; right: 14px; bottom: 14px; z-index: 1; }
-  .g .name small { display: block; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #7ec8e3; margin-bottom: 3px; }
-  .g .name b { font-family: 'Newsreader', serif; font-weight: 400; font-size: 27px; line-height: 1.1; white-space: nowrap; }
-  /* Text side, fading into the photos. */
-  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #0a0a0a 0%, #0a0a0a 46%, rgba(10,10,10,.85) 52%, transparent 62%); }
-  .glow { position: absolute; inset: 0; background: radial-gradient(50% 60% at 15% 0%, rgba(126,200,227,.14), transparent 70%); }
-  .copy { position: absolute; left: 72px; top: 62px; width: 640px; }
-  .eyebrow { color: #7ec8e3; font-size: 19px; letter-spacing: .22em; text-transform: uppercase; }
-  h1 { margin-top: 30px; font-family: 'Newsreader', serif; font-weight: 400; font-size: 90px; line-height: 1; white-space: nowrap; letter-spacing: -.012em; }
-  h1 span { color: #7ec8e3; font-weight: 300; }
-  .facts { margin-top: 40px; display: flex; gap: 40px; border-top: 1px solid rgba(255,255,255,.16); padding-top: 26px; }
-  .facts div { display: flex; flex-direction: column-reverse; gap: 6px; }
-  .facts dd { font-family: 'Newsreader', serif; font-weight: 300; font-size: 50px; line-height: 1; white-space: nowrap; }
-  .facts dt { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #b0b0b0; }
-  .url { position: absolute; left: 72px; bottom: 34px; color: #b0b0b0; font-size: 22px; letter-spacing: .05em; }
-  .url b { color: #7ec8e3; font-weight: 500; }
+  .g::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,10,.95) 0%, rgba(10,10,10,.5) 30%, transparent 55%); }
+  .g .name { position: absolute; left: 22px; right: 14px; bottom: 18px; z-index: 1; }
+  .g .name small { display: block; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #7ec8e3; margin-bottom: 4px; }
+  .g .name b { font-family: 'Newsreader', serif; font-weight: 400; font-size: 28px; line-height: 1.1; white-space: nowrap; }
 </style>
+<div class="glow"></div>
+<p class="eyebrow"><b>♛</b>Kangasala, Finland · 12–20 June 2027</p>
+<h1>Nordic <span>Chess</span> Festival</h1>
+<p class="line"><span><b>9 rounds</b> · open to all · <b>10&nbsp;000&nbsp;€</b> prize pool</span><span class="url">nordicchess.fi</span></p>
 <div class="guests">
-  <div class="g"><img src="../src/assets/guests/nigel-short.jpg" style="object-position: 60% 40%"><p class="name"><small>GM · Eng</small><b>Nigel Short</b></p></div>
+  <div class="g"><img src="../src/assets/guests/nigel-short.jpg" style="object-position: 58% 40%"><p class="name"><small>GM · Eng</small><b>Nigel Short</b></p></div>
   <div class="g"><img src="../src/assets/guests/eric-rosen.jpg" style="object-position: 50% 26%"><p class="name"><small>IM · USA</small><b>Eric Rosen</b></p></div>
-  <div class="g"><img src="../src/assets/guests/tomi-nyback.jpg" style="object-position: 50% 12%"><p class="name"><small>GM · Fin</small><b>Tomi Nybäck</b></p></div>
   <div class="g"><img src="../src/assets/guests/bodhana-sivanandan.jpg" style="object-position: 50% 15%"><p class="name"><small>FM · Eng</small><b>Bodhana Sivanandan</b></p></div>
+  <div class="g"><img src="../src/assets/guests/alexandra-prado.jpg" style="object-position: 50% 30%"><p class="name"><small>WCM · Content creator</small><b>Alexandra Prado</b></p></div>
 </div>
-<div class="fade"></div><div class="glow"></div>
-<div class="copy">
-  <p class="eyebrow">Kangasala, Finland · 12–20 June 2027</p>
-  <h1>Nordic <span>Chess</span><br>Festival</h1>
-  <dl class="facts">
-    <div><dt>Rounds</dt><dd>9</dd></div>
-    <div><dt>One group</dt><dd>Open</dd></div>
-    <div><dt>Prize pool</dt><dd>10&nbsp;000&nbsp;€</dd></div>
-  </dl>
-</div>
-<p class="url"><b>nordicchess.fi</b></p>
