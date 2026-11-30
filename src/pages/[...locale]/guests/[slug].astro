@@ -112,18 +112,20 @@ const jsonLd = {
   .photo figcaption a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
   .photo figcaption a:hover { color: var(--ice); }
   .mono { font-family: var(--font-display); font-size: 8rem; color: var(--ice); opacity: 0.5; }
-  h1 { font-size: var(--h1-size); }
+  h1 { font-size: var(--h1-size); font-weight: 400; }
   /* Two-column layout: the name always sits on one line (the script below shrinks long names to fit the column), in a box of
      the same height on every guest page, so that everything under it lines up from page to page. */
   @media (min-width: 901px) {
     /* The photo stays where it is (it does not follow the scrolling) and starts level with the top of the name. */
-    .photo { margin-top: calc(var(--h1-size) * 0.37); }
+    .photo { margin-top: calc(var(--h1-size) * 0.136); }
     h1 { height: 1.2em; display: flex; align-items: center; }
     .name { display: inline-block; white-space: nowrap; }
     /* The tagline too: one line (shrunk to fit by the script below) in a box of a fixed height. */
     .stack > .lead { max-width: none; height: 1.6em; line-height: 1.6; display: flex; align-items: center; }
     .tag { display: inline-block; white-space: nowrap; }
   }
+  /* The biography is the main text of the page: a little larger and brighter than the default body text. */
+  .prose { font-size: 1.0625rem; color: #d0cdc8; }
   .facts { display: flex; gap: var(--space-6); flex-wrap: wrap; }
   .facts div { display: flex; flex-direction: column-reverse; gap: 0.2rem; }
   .facts dd { font-family: var(--font-display); font-size: 2rem; font-weight: 300; line-height: 1; }
