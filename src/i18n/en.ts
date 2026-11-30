@@ -273,14 +273,15 @@ const en = {
   },
   players: {
     title: 'Registered players',
-    lead: 'The list is synced with the official entry list on chess-results.com. Updated every 2 hours.',
+    // {link} becomes a link to the tournament on chess-results.com.
+    lead: 'The list is synced with the official entry list on {link}. Updated every 2 hours.',
+    leadLink: 'chess-results.com',
     empty: 'The list will appear here once registration opens.',
     colNo: 'No.',
     colTitle: 'Title',
     colName: 'Name',
     colFed: 'Fed',
     colRating: 'Rating',
-    officialList: 'Official list on chess-results.com',
   },
   guests: {
     title: 'Guests',

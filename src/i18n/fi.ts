@@ -274,14 +274,15 @@ const fi: Messages = {
   },
   players: {
     title: 'Rekisteröityneet pelaajat',
-    lead: 'Luettelo vastaa chess-results.comin virallista osallistujaluetteloa. Päivitetään kahden tunnin välein.',
+    // {link} becomes a link to the tournament on chess-results.com.
+    lead: 'Luettelo vastaa {link} virallista osallistujaluetteloa. Päivitetään kahden tunnin välein.',
+    leadLink: 'chess-results.comin',
     empty: 'Luettelo ilmestyy tähän, kun rekisteröityminen aukeaa.',
     colNo: 'Nro',
     colTitle: 'Arvonimi',
     colName: 'Nimi',
     colFed: 'Maa',
     colRating: 'Vahvuusluku',
-    officialList: 'Virallinen luettelo chess-results.comissa',
   },
   guests: {
     title: 'Kutsuvieraat',

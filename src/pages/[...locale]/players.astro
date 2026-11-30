@@ -13,7 +13,11 @@ const list = registered.players as { title?: string; name: string; fed: string; 
 ---
 
 <BaseLayout lang={lang} path="/players/" title={p.title} description={m.meta.pages.players}>
-  <PageHero title={p.title} lead={p.lead} />
+  <PageHero title={p.title}>
+    {p.lead.split('{link}').map((part, i) => (
+      <>{i > 0 && (site.chessResultsUrl ? <a href={site.chessResultsUrl} target="_blank" rel="noopener">{p.leadLink}</a> : p.leadLink)}{part}</>
+    ))}
+  </PageHero>
 
   <section class="section">
     <div class="container">
@@ -45,13 +49,11 @@ const list = registered.players as { title?: string; name: string; fed: string; 
           </table>
         </div>
       )}
-      {site.chessResultsUrl && <p class="meta"><a href={site.chessResultsUrl} target="_blank" rel="noopener">{p.officialList} →</a></p>}
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .meta { margin-top: var(--space-4); font-size: var(--text-sm); }
   /* The list is as wide as its content (not the whole page), with tight rows. */
   .players { width: fit-content; max-width: 100%; }
   .players table { width: auto; }
