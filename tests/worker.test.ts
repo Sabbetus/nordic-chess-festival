@@ -65,7 +65,7 @@ test('the price cannot be chosen by the browser', async () => {
 });
 
 test('early bird applies by Finnish date', async () => {
-  await handleRegister(post('/api/register', person()), env, new Date('2027-01-31T21:00:00Z'));
+  await handleRegister(post('/api/register', person()), env, new Date('2027-02-28T21:00:00Z'));
   assert.equal(stripeCalls[0].body.get('line_items[0][price_data][unit_amount]'), '17000');
 });
 

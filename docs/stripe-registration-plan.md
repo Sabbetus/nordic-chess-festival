@@ -12,7 +12,7 @@ MobilePay, Klarna. Nothing is implemented yet. No secret keys belong in this rep
 4. Grandmasters (GM, WGM) play free and confirm by email, so they need no payment.
 
 Fee rules live in `src/data/fees.ts` (single source of truth, tested in `tests/fees.test.ts`; run `npm test`): 8 paying
-bands, two prices each, early bird until 31 Jan 2027, junior (born 2009 or later) and senior (born 1962 or
+bands, two prices each, early bird until 28 Feb 2027, junior (born 2009 or later) and senior (born 1962 or
 earlier) discount (20 % off, rounded down to 5 €), discounts never stack, IM / WIM exception.
 
 | Band | Regular € | Discounted € (early bird, junior, senior) |

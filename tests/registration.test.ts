@@ -53,7 +53,7 @@ test('prices: bus is 60 EUR extra, grandmasters are free, early bird by date', (
   const reg = { title: null, rating: 1850, birthYear: 1990, bus: false };
   assert.equal(quote(reg, '2027-03-01').totalCents, 21500);
   assert.equal(quote({ ...reg, bus: true }, '2027-03-01').totalCents, 27500);
-  assert.equal(quote(reg, '2027-01-31').totalCents, 17000);
+  assert.equal(quote(reg, '2027-02-28').totalCents, 17000);
   const gm = { title: 'GM' as const, rating: 2600, birthYear: 1985, bus: false };
   assert.equal(quote(gm, '2027-03-01').free, true);
   assert.equal(quote({ ...gm, bus: true }, '2027-03-01').totalCents, 6000);
@@ -61,6 +61,6 @@ test('prices: bus is 60 EUR extra, grandmasters are free, early bird by date', (
 });
 
 test('the Finnish date decides the early bird, not UTC', () => {
-  assert.equal(helsinkiToday(new Date('2027-01-31T21:59:00Z')), '2027-01-31');
-  assert.equal(helsinkiToday(new Date('2027-01-31T22:00:00Z')), '2027-02-01');
+  assert.equal(helsinkiToday(new Date('2027-02-28T21:59:00Z')), '2027-02-28');
+  assert.equal(helsinkiToday(new Date('2027-02-28T22:00:00Z')), '2027-03-01');
 });

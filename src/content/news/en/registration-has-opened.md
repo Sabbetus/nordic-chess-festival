@@ -28,6 +28,6 @@ Partner hotels in Tampere and Kangasala offer special rates for festival players
 
 ## Register now
 
-Entry fees depend on your FIDE rating. Everyone who pays by **31 January 2027** gets the early bird discount, and juniors and seniors have a discount of their own. Grandmasters play free. You can see your fee and register on the [registration page](/register/).
+Entry fees depend on your FIDE rating. Everyone who pays by **28 February 2027** gets the early bird discount, and juniors and seniors have a discount of their own. Grandmasters play free. You can see your fee and register on the [registration page](/register/).
 
 We look forward to seeing you in Kangasala in June!

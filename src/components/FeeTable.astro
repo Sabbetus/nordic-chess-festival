@@ -70,7 +70,9 @@ const label = (id: string, fallback: string) => (id === 'unrated' ? m.unrated : 
     .fees thead th { vertical-align: baseline; white-space: normal; font-size: 0.8rem; letter-spacing: 0; line-height: 1.25; hyphens: auto; overflow-wrap: break-word; }
     .fees thead th small { display: none; }
     /* The icon follows its heading text. */
-    .h { display: flex; align-items: center; gap: 0.3rem; }
+    .h { display: flex; align-items: center; justify-content: flex-end; gap: 0.3rem; }
+    /* The price columns line up on their right edges (on desktop they stay left-aligned, under their headings). */
+    .fees th.col-num, .fees td.col-num { text-align: right; }
     /* The icon is no taller than the text, so the headings line up; the tap area is enlarged by the ::after. */
     .info {
       display: inline-grid; place-items: center; position: relative; width: 1.25em; height: 1.25em; padding: 0; margin: 0;

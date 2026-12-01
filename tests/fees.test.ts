@@ -6,8 +6,8 @@ const fee = (input: Parameters<typeof calculateFee>[0]) => calculateFee(input).a
 
 test('regular and early bird prices for an unrated player', () => {
   assert.equal(fee({ birthYear: 1990, paidOn: '2027-03-01' }), 300);
-  assert.equal(fee({ birthYear: 1990, paidOn: '2027-01-31' }), 240); // last early bird day
-  assert.equal(fee({ birthYear: 1990, paidOn: '2027-02-01' }), 300); // first regular day
+  assert.equal(fee({ birthYear: 1990, paidOn: '2027-02-28' }), 240); // last early bird day
+  assert.equal(fee({ birthYear: 1990, paidOn: '2027-03-01' }), 300); // first regular day
 });
 
 test('junior and senior birth year limits', () => {

@@ -12,7 +12,7 @@ export const festival = {
 
 export const rules = {
   // Early bird applies to payments made up to and including this day (Finnish time).
-  earlyBirdDeadline: '2027-01-31',
+  earlyBirdDeadline: '2027-02-28',
   // Juniors: born in this year or later. Seniors: born in this year or earlier.
   juniorBornFrom: 2009,
   seniorBornUntil: 1962,

@@ -7,7 +7,7 @@ interface Props { lang: Locale }
 const { lang } = Astro.props;
 const c = messages[lang].home.countdown;
 
-// The early bird ends at the end of 31 January, Finnish time (UTC+2 in winter).
+// The early bird ends at the end of 28 February, Finnish time (UTC+2 in winter).
 const earlyBirdEnd = `${rules.earlyBirdDeadline}T23:59:59+02:00`;
 
 // Initial values at build time; the script below keeps them current in the browser.

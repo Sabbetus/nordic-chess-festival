@@ -28,6 +28,6 @@ Tampereen ja Kangasalan yhteistyöhotellit tarjoavat festivaalin pelaajille erik
 
 ## Ilmoittaudu nyt
 
-Osallistumismaksu riippuu pelaajan FIDE-vahvuusluvusta. Kaikki, jotka maksavat **31.1.2027** mennessä, saavat early bird -alennuksen, ja nuorilla ja senioreilla on oma alennuksensa. Suurmestarit pelaavat ilmaiseksi. Näet oman maksusi ja voit ilmoittautua [ilmoittautumissivulla](/fi/register/).
+Osallistumismaksu riippuu pelaajan FIDE-vahvuusluvusta. Kaikki, jotka maksavat **28.2.2027** mennessä, saavat early bird -alennuksen, ja nuorilla ja senioreilla on oma alennuksensa. Suurmestarit pelaavat ilmaiseksi. Näet oman maksusi ja voit ilmoittautua [ilmoittautumissivulla](/fi/register/).
 
 Nähdään Kangasalla kesäkuussa!

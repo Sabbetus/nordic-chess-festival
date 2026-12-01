@@ -33,7 +33,7 @@ Besides the access key, put `/admin/*` behind **Cloudflare Access** (Zero Trust 
 
 ## 5. Go live
 
-Repeat step 2–3 with live-mode keys and a webhook for the final domain. Test in test mode first (card 4242 4242 4242 4242): every price band, early bird (before/after 31 Jan), junior/senior, an ID without a rating, an ID that is not in the list, bus, GM free, MobilePay, cancelled payment, a partial refund.
+Repeat step 2–3 with live-mode keys and a webhook for the final domain. Test in test mode first (card 4242 4242 4242 4242): every price band, early bird (before/after 28 Feb), junior/senior, an ID without a rating, an ID that is not in the list, bus, GM free, MobilePay, cancelled payment, a partial refund.
 
 ## FIDE list (automatic, stored in R2)
 
