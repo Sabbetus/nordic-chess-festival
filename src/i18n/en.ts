@@ -82,8 +82,7 @@ const en = {
     guests: {
       eyebrow: 'Confirmed guests',
       title: 'Top players and content creators at the board',
-      text: 'The first guests who will be playing in Kangasala.',
-      more: 'More guests will be announced.',
+      text: 'The guests who will be playing in Kangasala.',
     },
     glance: {
       eyebrow: 'Main Event',

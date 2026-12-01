@@ -83,8 +83,7 @@ const fi: Messages = {
     guests: {
       eyebrow: 'Vahvistetut kutsuvieraat',
       title: 'Huippupelaajia ja sisällöntuottajia shakkilaudan ääressä',
-      text: 'Ensimmäiset kutsuvieraat, jotka pelaavat Kangasalla.',
-      more: 'Lisää kutsuvieraita julkistetaan myöhemmin.',
+      text: 'Kutsuvieraat, jotka pelaavat Kangasalla.',
     },
     glance: {
       eyebrow: 'Pääturnaus',

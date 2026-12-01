@@ -32,9 +32,6 @@ const TABLET_GUESTS = 8;
 const MOBILE_GUESTS = 6;
 const hideClasses = (i: number) => [i >= DESKTOP_GUESTS && 'hide-d', i >= TABLET_GUESTS && 'hide-t', i >= MOBILE_GUESTS && 'hide-m'].filter(Boolean).join(' ');
 
-// When the last row of the three-column grid is not full, a placeholder card fills it.
-const fillsRow = guests.length % 3 === 0;
-
 const jsonLd = [
   { '@context': 'https://schema.org', '@type': 'WebSite', name: festival.name, url: site.url },
   {
@@ -111,14 +108,12 @@ const jsonLd = [
       <div class="guest-grid" data-guest-grid>
         <noscript set:html={'<style>.guest-item{display:contents !important}</style>'} />
         {guests.map((g, i) => <div class={`guest-item ${hideClasses(i)}`.trim()}><GuestCard guest={g} lang={lang} colour /></div>)}
-        {!fillsRow && guests.length <= DESKTOP_GUESTS && <div class="guest-more"><p>{h.guests.more}</p></div>}
       </div>
       {guests.length > MOBILE_GUESTS && (
         <p class="btn-row guests-more-row" data-guests-more-row>
           <button type="button" class={`btn btn-ghost show-more ${guests.length > DESKTOP_GUESTS ? 'sm-d' : ''} ${guests.length > TABLET_GUESTS ? 'sm-t' : ''} sm-m`} data-guests-more>{m.common.showMore}</button>
         </p>
       )}
-      <p class={fillsRow || guests.length > DESKTOP_GUESTS ? 'more' : 'more mobile-more'}>{h.guests.more}</p>
     </div>
   </section>
 
@@ -285,9 +280,6 @@ const jsonLd = [
     .guest-grid:not([data-open]) .guest-item.hide-m { display: none; }
     .show-more.sm-m { display: inline-flex; }
   }
-  .mobile-more { display: none; }
-  .guest-more { aspect-ratio: var(--guest-aspect, 3 / 4); border: 1px dashed var(--line-strong); border-radius: var(--radius); display: grid; place-items: center; padding: var(--space-5); text-align: center; color: var(--muted); font-size: var(--text-sm); letter-spacing: 0.04em; }
-  .more { margin-top: var(--space-5); font-size: var(--text-sm); color: var(--muted-2); letter-spacing: 0.04em; }
 
   .prize { position: relative; overflow: hidden; }
   .prize::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(45% 80% at 18% 50%, rgba(126, 200, 227, 0.13), transparent 70%); }
@@ -341,11 +333,9 @@ const jsonLd = [
     .news-grid > :first-child { grid-row: auto; }
   }
   @media (max-width: 700px) {
-    /* One guest per row, like the guests page, and the dashed placeholder gives way to the text line below. */
+    /* One guest per row, like the guests page. */
     .guest-grid { grid-template-columns: 1fr; gap: var(--space-5); --guest-aspect: 4 / 5; }
-    .guest-more { display: none; }
-    .mobile-more { display: block; }
-    /* Phones: one compact row of four equal columns, left-aligned so the first one lines up with the page margin.
+      /* Phones: one compact row of four equal columns, left-aligned so the first one lines up with the page margin.
        The labels are kept short so they never need more room. */
     .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 0; margin-top: var(--space-5); padding-top: var(--space-3); }
     .facts div { align-items: flex-start; text-align: left; gap: 0.3rem; padding-left: 0.65rem; }
