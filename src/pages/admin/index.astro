@@ -15,10 +15,11 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       <div class="panel" data-panel hidden>
         <p class="banner" data-fide hidden></p>
         <div class="bar">
-          <label class="check"><input type="checkbox" data-unpaid /> Show not paid (unfinished, to follow up)</label>
-          <label class="check"><input type="checkbox" data-refunded /> Show refunded (cancelled)</label>
+          <label class="check"><input type="checkbox" data-unpaid /> Show only not paid (unfinished, to follow up)</label>
+          <label class="check"><input type="checkbox" data-refunded /> Show only refunded (cancelled)</label>
           <button class="btn btn-ghost btn-sm" type="button" data-refresh>Refresh</button>
           <button class="btn btn-primary btn-sm" type="button" data-csv>Download CSV</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-logout>Log out</button>
           <p data-count class="count"></p>
         </div>
         <div class="table-wrap">
@@ -59,6 +60,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   .panel :global(tr.not-entry td.entry-cell) { opacity: 1; }
   .count { flex-basis: 100%; font-size: var(--text-base); color: var(--muted); }
   .count :global(strong) { color: #8fd9a8; font-size: 1.35rem; font-weight: 500; }
+  .count :global(strong.not-entries) { color: #f0c674; }
 
 
   /* Text boxes look like plain text until clicked, then become editable. */
@@ -75,11 +77,13 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 </style>
 
 <script>
-  // The key lives only in memory: reloading the page asks for it again, and nothing is written to browser storage.
+  // The key is kept for this browser tab only (session storage): reloading the page keeps you logged in, closing the tab or
+  // using Log out forgets it. It is never written anywhere that outlives the tab.
   type Row = {
     id: string; created_at: string; name: string; email: string; phone: string; fide_id: string | null; title: string | null; rating: number | null;
     birth_year: number; federation: string; bus: number; total_cents: number; refunded_cents: number; payment_status: string; review_status: string; note: string | null;
   };
+  const KEY = 'ncf-admin-key';
   let key = '';
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
   const api = (path: string, init: RequestInit = {}) => fetch(path, { ...init, cache: 'no-store', headers: { ...(init.headers ?? {}), authorization: `Bearer ${key}` } });
@@ -103,15 +107,18 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     unpaid: ['✗ Not paid: not an entry', 'entry-no'],
     refunded: ['✗ Cancelled, refunded: not an entry', 'entry-no'],
   };
-  const includeParam = () => [$<HTMLInputElement>('[data-unpaid]').checked && 'unpaid', $<HTMLInputElement>('[data-refunded]').checked && 'refunded'].filter(Boolean).join(',');
+  // The two boxes switch the list from the entries to just those kinds (both: the two kinds together); none ticked is the entries.
+  const onlyParam = () => [$<HTMLInputElement>('[data-unpaid]').checked && 'unpaid', $<HTMLInputElement>('[data-refunded]').checked && 'refunded'].filter(Boolean).join(',');
 
   async function load() {
-    const include = includeParam();
-    const res = await api(`/api/admin/registrations${include ? `?include=${include}` : ''}`);
+    const only = onlyParam();
+    // Everything is fetched, so that the counts are always complete; the page shows the entries or, when a box is ticked, those kinds only.
+    const res = await api('/api/admin/registrations?include=unpaid,refunded');
     if (res.status === 401 || res.status === 503) throw new Error(res.status === 401 ? 'Wrong access key.' : 'The organiser interface is not set up yet.');
-    const { registrations } = (await res.json()) as { registrations: Row[] };
+    const { registrations: everything } = (await res.json()) as { registrations: Row[] };
     const counts: Record<Kind, number> = { entry: 0, unpaid: 0, refunded: 0 };
-    for (const r of registrations) counts[kindOf(r)]++;
+    for (const r of everything) counts[kindOf(r)]++;
+    const registrations = everything.filter((r) => (only ? only.includes(kindOf(r)) : kindOf(r) === 'entry'));
     const body = $('[data-rows]');
     body.replaceChildren();
     for (const r of registrations) {
@@ -154,10 +161,18 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     const count = $('[data-count]');
     count.replaceChildren();
     const strong = document.createElement('strong');
-    strong.textContent = `${counts.entry} ${counts.entry === 1 ? 'entry' : 'entries'}`;
-    count.append(strong, ' (paid or free) to add to chess-results.');
-    const extra = [counts.unpaid && `${counts.unpaid} not paid`, counts.refunded && `${counts.refunded} refunded`].filter(Boolean);
-    if (extra.length) count.append(` Not entries, shown below: ${extra.join(', ')}.`);
+    if (only) {
+      // A filtered list says loudly that it is not the entry list.
+      const label = only.split(',').map((k) => (k === 'unpaid' ? `not paid (${counts.unpaid})` : `refunded (${counts.refunded})`)).join(' and ');
+      strong.textContent = `Only ${label}`;
+      strong.className = 'not-entries';
+      count.append(strong, ` shown: these are not entries. The entries (paid or free): ${counts.entry}.`);
+    } else {
+      strong.textContent = `${counts.entry} ${counts.entry === 1 ? 'entry' : 'entries'}`;
+      count.append(strong, ' (paid or free) to add to chess-results.');
+      const extra = [counts.unpaid && `${counts.unpaid} not paid`, counts.refunded && `${counts.refunded} refunded`].filter(Boolean);
+      if (extra.length) count.append(` Not entries: ${extra.join(', ')}.`);
+    }
   }
 
   async function showFideAge() {
@@ -172,26 +187,45 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     } catch { /* the banner is only a convenience */ }
   }
 
+  function showPanel() {
+    $('[data-login]').hidden = true;
+    $('[data-panel]').hidden = false;
+    showFideAge();
+  }
+  function logOut(message = '') {
+    key = '';
+    sessionStorage.removeItem(KEY);
+    $('[data-panel]').hidden = true;
+    $('[data-login]').hidden = false;
+    $('[data-login-err]').textContent = message;
+  }
+
   $('[data-login]').addEventListener('submit', async (e) => {
     e.preventDefault();
     key = $<HTMLInputElement>('#tok').value.trim();
     $('[data-login-err]').textContent = '';
     try {
       await load();
-      $('[data-login]').hidden = true;
-      $('[data-panel]').hidden = false;
-      showFideAge();
+      sessionStorage.setItem(KEY, key);
+      showPanel();
     } catch (err) {
       key = '';
       $('[data-login-err]').textContent = err instanceof Error ? err.message : 'Failed.';
     }
   });
+  $('[data-logout]').addEventListener('click', () => logOut());
+  // A reload keeps you logged in: the key of this tab is used again, and forgotten if it no longer works.
+  const saved = sessionStorage.getItem(KEY);
+  if (saved) {
+    key = saved;
+    load().then(showPanel, () => logOut());
+  }
   $('[data-refresh]').addEventListener('click', () => load().catch(() => {}));
   $('[data-unpaid]').addEventListener('change', () => load().catch(() => {}));
   $('[data-refunded]').addEventListener('change', () => load().catch(() => {}));
   $('[data-csv]').addEventListener('click', async () => {
-    const include = includeParam();
-    const res = await api(`/api/admin/registrations?format=csv${include ? `&include=${include}` : ''}`);
+    const only = onlyParam();
+    const res = await api(`/api/admin/registrations?format=csv${only ? `&only=${only}` : ''}`);
     if (!res.ok) return;
     const url = URL.createObjectURL(await res.blob());
     const a = Object.assign(document.createElement('a'), { href: url, download: 'registrations.csv' });

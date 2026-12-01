@@ -79,13 +79,22 @@ export async function applyRefund(db: D1Like, paymentIntent: string, refundedCen
 
 /**
  * The registrations the organiser asks for, oldest first. By default only real entries: paid or free ones. Unpaid attempts, cancelled
- * (refunded, wholly or partly) and removed registrations come only when asked for.
+ * (refunded, wholly or partly) and removed registrations come only when asked for: added with `include`, or instead of the entries
+ * with `only` (for example the unpaid ones, to follow up).
  */
-export async function listRegistrations(db: D1Like, include: { unpaid?: boolean; refunded?: boolean; removed?: boolean } = {}): Promise<RegistrationRow[]> {
+export async function listRegistrations(
+  db: D1Like,
+  include: { unpaid?: boolean; refunded?: boolean; removed?: boolean; only?: ('unpaid' | 'refunded')[] } = {},
+): Promise<RegistrationRow[]> {
   const where: string[] = [];
   if (!include.removed) where.push(`review_status != 'rejected'`);
-  if (!include.unpaid) where.push(`payment_status != 'pending'`);
-  if (!include.refunded) where.push(`payment_status NOT IN ('refunded', 'partially_refunded')`);
+  if (include.only?.length) {
+    const kinds = include.only.map((k) => (k === 'unpaid' ? `payment_status = 'pending'` : `payment_status IN ('refunded', 'partially_refunded')`));
+    where.push(`(${kinds.join(' OR ')})`);
+  } else {
+    if (!include.unpaid) where.push(`payment_status != 'pending'`);
+    if (!include.refunded) where.push(`payment_status NOT IN ('refunded', 'partially_refunded')`);
+  }
   const { results } = await db.prepare(`SELECT * FROM registrations ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY created_at ASC`).all<RegistrationRow>();
   return results;
 }

@@ -194,10 +194,12 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
 
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/api/admin/registrations') {
-    // include=unpaid,refunded adds those to the entries; include=all adds everything, removed registrations too.
+    // include=unpaid,refunded adds those to the entries; include=all adds everything, removed registrations too;
+    // only=unpaid,refunded lists just those kinds, without the entries.
     const wanted = (url.searchParams.get('include') ?? '').split(',');
     const all = wanted.includes('all');
-    const rows = await listRegistrations(env.DB, { unpaid: all || wanted.includes('unpaid'), refunded: all || wanted.includes('refunded'), removed: all });
+    const only = (url.searchParams.get('only') ?? '').split(',').filter((k): k is 'unpaid' | 'refunded' => k === 'unpaid' || k === 'refunded');
+    const rows = await listRegistrations(env.DB, { unpaid: all || wanted.includes('unpaid'), refunded: all || wanted.includes('refunded'), removed: all, only });
     if (url.searchParams.get('format') === 'csv') {
       return new Response(toCsv(rows), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="registrations.csv"', 'cache-control': 'no-store' } });
     }

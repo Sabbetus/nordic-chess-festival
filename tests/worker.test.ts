@@ -237,6 +237,10 @@ test('the organiser list shows entries only: unpaid and cancelled ones come only
   assert.deepEqual(await names('?include=unpaid'), ['100010', '100012']);
   assert.deepEqual((await names('?include=refunded')).sort(), ['100010', '100013', '100014']);
   assert.deepEqual((await names('?include=unpaid,refunded')).sort(), ['100010', '100012', '100013', '100014']);
+  // only= lists just those kinds, instead of the entries
+  assert.deepEqual(await names('?only=unpaid'), ['100012']);
+  assert.deepEqual((await names('?only=refunded')).sort(), ['100013', '100014']);
+  assert.deepEqual((await names('?only=unpaid,refunded')).sort(), ['100012', '100013', '100014']);
   // a removed entry is gone from every list but include=all
   const id = rows().find((r) => r.fide_id === '100010')!.id as string;
   assert.equal((await handleAdmin(post(`/api/admin/registrations/${id}`, { review_status: 'rejected' }, auth), env)).status, 200);
