@@ -43,8 +43,10 @@ silently breaks, so the check after the switch matters (A4).
 1. **(you) Move the domain's DNS to Cloudflare.** Cloudflare dashboard, Add a site, `nordicchess.fi`, Free plan. Check the
    records against the table above. In Euronic's panel change the nameservers to the two Cloudflare names. Wait until
    Cloudflare says the site is **Active**.
-2. **(you) Cloudflare Web Analytics.** Analytics & Logs, Web Analytics, add `nordicchess.fi`, manual snippet. Copy the token
-   (the `token` value of `data-cf-beacon`). Do **not** also switch on automatic setup.
+2. **(you) Cloudflare Web Analytics.** Done 1 Dec 2026: the site `nordicchess.fi` was added in Analytics & Logs, Web Analytics.
+   Cloudflare only offered **automatic setup** (the site is deployed from Cloudflare), so Cloudflare adds the beacon to the pages
+   itself once the domain is served by the Worker. Because of that, `PUBLIC_CF_ANALYTICS_TOKEN` must **not** be set as a build
+   variable (the beacon would be added twice and every visit counted twice).
 3. **(you) Turnstile.** Turnstile, add a widget for `nordicchess.fi`. Copy the site key and the secret.
 4. **(you) Stripe, live mode.** Restricted key with only "Checkout Sessions: Write". Add a webhook endpoint
    `https://nordicchess.fi/api/stripe/webhook` with the events `checkout.session.completed`,
@@ -68,8 +70,8 @@ Do **not** set `TURNSTILE_SECRET` or the Stripe live secrets on the Worker yet: 
    emails only). **Rate limit** rule for `/api/fide/*` (Security, WAF, Rate limiting rules). These need the zone to be active.
 2. **(you) Worker secrets** (Worker, Settings, Variables and secrets): `ADMIN_TOKEN` (the key from A6), `STRIPE_SECRET_KEY` and
    `STRIPE_WEBHOOK_SECRET` (live values), `TURNSTILE_SECRET`.
-3. **(you) Build variables** (Worker, Settings, Build): **remove** `PUBLIC_NOINDEX`; add `PUBLIC_CF_ANALYTICS_TOKEN`
-   (A2) and `PUBLIC_TURNSTILE_SITEKEY` (A3). Trigger a build.
+3. **(you) Build variables** (Worker, Settings, Build): **remove** `PUBLIC_NOINDEX`; add `PUBLIC_TURNSTILE_SITEKEY` (A3).
+   Do **not** add `PUBLIC_CF_ANALYTICS_TOKEN` (see A2). Trigger a build.
 4. **(Claude) Launch commit** (prepared as the branch `launch`, based on the current work): the GitHub deploy workflow stops forcing `noindex`
    and deploys from `main`; the FIDE workflow's push trigger moves to `main`; README text. (The chess-results link is already set in `src/data/site.ts`.)
 5. **(you) Test registrations out:** D1 console, `DELETE FROM registrations;`.
@@ -80,7 +82,7 @@ Do **not** set `TURNSTILE_SECRET` or the Stripe live secrets on the Worker yet: 
    fast-forward `main` to the launch branch (main is an ancestor, 100 % clean), and push. The teaser file moves to
    `teaser/index.html`. **(you)** Switch the Worker's production branch to `main` (Settings, Build, Branch control) and turn off
    GitHub Pages (repository Settings, Pages) so nothing old can answer.
-8. **(Claude) Check the live domain:** no `noindex` in the source; the beacon with the token; `sitemap-index.xml`; hreflang;
+8. **(Claude) Check the live domain:** no `noindex` in the source; exactly one `beacon.min.js` in the source (added by Cloudflare); `sitemap-index.xml`; hreflang;
    security headers; `/api/health`; the language redirect; llms.txt; the registration form and FIDE lookup; a Russian or
    Belarusian ID refused; admin behind Access.
 9. **(you + Claude) One real payment** (the smallest amount), then refund it. Check: Stripe receipt email arrives; the
