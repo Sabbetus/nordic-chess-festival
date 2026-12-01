@@ -221,12 +221,20 @@ const ui = {
     showCountry();
     const euro = (cents: number) => `${cents / 100} €`;
     let token = '';
+    // The unseen check normally finishes before the form is filled in; a very quick submit waits for it for a few seconds.
+    const tokenWaiters: ((t: string) => void)[] = [];
+    const getToken = () => (token ? Promise.resolve(token) : new Promise<string>((resolve) => { tokenWaiters.push(resolve); setTimeout(() => resolve(''), 10_000); }));
 
     if (turnstile && root.dataset.sitekey) {
       const s = document.createElement('script');
       s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
       s.async = true;
-      s.onload = () => (window as any).turnstile.render($('[data-turnstile]'), { sitekey: root.dataset.sitekey, callback: (t: string) => (token = t), 'expired-callback': () => (token = '') });
+      // interaction-only: the check runs unseen and only shows itself if the visitor has to do something.
+      s.onload = () => (window as any).turnstile.render($('[data-turnstile]'), {
+        sitekey: root.dataset.sitekey, appearance: 'interaction-only',
+        callback: (t: string) => { token = t; tokenWaiters.splice(0).forEach((f) => f(t)); },
+        'expired-callback': () => (token = ''),
+      });
       document.head.append(s);
     }
 
@@ -374,16 +382,17 @@ const ui = {
         el('fideId').focus();
         return;
       }
-      // The server takes everything FIDE knows from the list; the browser sends the ID, the contact details and the choices.
-      const data = {
-        email: el('email').value, phoneCountry: el('phoneCountry').value, phoneNumber: el('phoneNumber').value,
-        fideId: el('fideId').value.trim(), birthYear: L.birthYear ? '' : el('birthYear').value,
-        bus: el('bus').checked, accept: el('accept').checked, locale: ui.lang, website: el('website').value, turnstile: token,
-      };
       const button = $<HTMLButtonElement>('[data-submit]');
       const label = button.firstChild!.textContent;
       button.disabled = true;
       button.firstChild!.textContent = ui.sending + ' ';
+      // The server takes everything FIDE knows from the list; the browser sends the ID, the contact details and the choices.
+      const turnstileToken = turnstile && root.dataset.sitekey ? await getToken() : '';
+      const data = {
+        email: el('email').value, phoneCountry: el('phoneCountry').value, phoneNumber: el('phoneNumber').value,
+        fideId: el('fideId').value.trim(), birthYear: L.birthYear ? '' : el('birthYear').value,
+        bus: el('bus').checked, accept: el('accept').checked, locale: ui.lang, website: el('website').value, turnstile: turnstileToken,
+      };
       const fail = (msg: string) => { $('[data-form-err]').textContent = msg; };
       try {
         const res = await fetch('/api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
