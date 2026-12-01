@@ -42,7 +42,7 @@ export async function insertRegistration(db: D1Like, row: RegistrationRow): Prom
 
 /** Someone already registered (paid, or free and not rejected) with the same FIDE ID. */
 export async function findDuplicate(db: D1Like, who: { fideId: string }): Promise<{ id: string } | null> {
-  const live = `payment_status IN ('paid', 'not_required', 'partially_refunded') AND review_status != 'rejected'`;
+  const live = `payment_status IN ('paid', 'not_required') AND review_status != 'rejected'`;
   return db.prepare(`SELECT id FROM registrations WHERE fide_id = ? AND ${live} LIMIT 1`).bind(who.fideId).first<{ id: string }>();
 }
 
@@ -77,9 +77,16 @@ export async function applyRefund(db: D1Like, paymentIntent: string, refundedCen
     .run();
 }
 
-export async function listRegistrations(db: D1Like, includePending: boolean): Promise<RegistrationRow[]> {
-  const where = includePending ? '' : `WHERE payment_status != 'pending'`;
-  const { results } = await db.prepare(`SELECT * FROM registrations ${where} ORDER BY created_at ASC`).all<RegistrationRow>();
+/**
+ * The registrations the organiser asks for, oldest first. By default only real entries: paid or free ones. Unpaid attempts, cancelled
+ * (refunded, wholly or partly) and removed registrations come only when asked for.
+ */
+export async function listRegistrations(db: D1Like, include: { unpaid?: boolean; refunded?: boolean; removed?: boolean } = {}): Promise<RegistrationRow[]> {
+  const where: string[] = [];
+  if (!include.removed) where.push(`review_status != 'rejected'`);
+  if (!include.unpaid) where.push(`payment_status != 'pending'`);
+  if (!include.refunded) where.push(`payment_status NOT IN ('refunded', 'partially_refunded')`);
+  const { results } = await db.prepare(`SELECT * FROM registrations ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY created_at ASC`).all<RegistrationRow>();
   return results;
 }
 

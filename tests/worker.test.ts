@@ -219,6 +219,39 @@ test('pending registrations are hidden from the organiser list unless asked for'
   assert.equal(all.registrations.length, 1);
 });
 
+test('the organiser list shows entries only: unpaid and cancelled ones come only when asked for, removed ones only with all', async () => {
+  const auth = { authorization: 'Bearer organiser-token-with-at-least-32-characters' };
+  const get = (path: string) => new Request(`https://nordicchess.fi${path}`, { headers: auth });
+  const names = async (query: string) => ((await (await handleAdmin(get(`/api/admin/registrations${query}`), env)).json()) as { registrations: { fide_id: string }[] }).registrations.map((r) => r.fide_id);
+  // 100010 paid, 100012 unpaid, 100013 paid and then refunded in part (a cancellation: 75 % back), 100014 paid and refunded in full
+  await handleRegister(post('/api/register', person({ fideId: '100010' })), env, NOW);
+  await webhook('checkout.session.completed', { id: 'cs_test_1', payment_status: 'paid', payment_intent: 'pi_1' });
+  await handleRegister(post('/api/register', person({ fideId: '100012' })), env, NOW);
+  await handleRegister(post('/api/register', person({ fideId: '100013' })), env, NOW);
+  await webhook('checkout.session.completed', { id: 'cs_test_3', payment_status: 'paid', payment_intent: 'pi_3' });
+  await webhook('charge.refunded', { payment_intent: 'pi_3', amount: 21500, amount_refunded: 16125 });
+  await handleRegister(post('/api/register', person({ fideId: '100014' })), env, NOW);
+  await webhook('checkout.session.completed', { id: 'cs_test_4', payment_status: 'paid', payment_intent: 'pi_4' });
+  await webhook('charge.refunded', { payment_intent: 'pi_4', amount: 21500, amount_refunded: 21500 });
+  assert.deepEqual(await names(''), ['100010']);
+  assert.deepEqual(await names('?include=unpaid'), ['100010', '100012']);
+  assert.deepEqual((await names('?include=refunded')).sort(), ['100010', '100013', '100014']);
+  assert.deepEqual((await names('?include=unpaid,refunded')).sort(), ['100010', '100012', '100013', '100014']);
+  // a removed entry is gone from every list but include=all
+  const id = rows().find((r) => r.fide_id === '100010')!.id as string;
+  assert.equal((await handleAdmin(post(`/api/admin/registrations/${id}`, { review_status: 'rejected' }, auth), env)).status, 200);
+  assert.deepEqual(await names('?include=unpaid,refunded'), ['100012', '100013', '100014']);
+  assert.equal((await names('?include=all')).length, 4);
+});
+
+test('a player who cancelled (refunded) can register again', async () => {
+  await handleRegister(post('/api/register', person({ fideId: '100010' })), env, NOW);
+  await webhook('checkout.session.completed', { id: 'cs_test_1', payment_status: 'paid', payment_intent: 'pi_1' });
+  assert.equal((await handleRegister(post('/api/register', person({ fideId: '100010' })), env, NOW)).status, 409);
+  await webhook('charge.refunded', { payment_intent: 'pi_1', amount: 21500, amount_refunded: 16125 });
+  assert.equal((await handleRegister(post('/api/register', person({ fideId: '100010' })), env, NOW)).status, 200);
+});
+
 test('registration from another origin is refused', async () => {
   const res = await handleRegister(post('/api/register', person(), { origin: 'https://evil.example' }), env, NOW);
   assert.equal(res.status, 403);

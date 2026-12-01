@@ -15,7 +15,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       <div class="panel" data-panel hidden>
         <p class="banner" data-fide hidden></p>
         <div class="bar">
-          <label class="check"><input type="checkbox" data-all /> Also show what is not an entry (not paid, refunded, removed)</label>
+          <label class="check"><input type="checkbox" data-unpaid /> Show not paid (unfinished, to follow up)</label>
+          <label class="check"><input type="checkbox" data-refunded /> Show refunded (cancelled)</label>
           <button class="btn btn-ghost btn-sm" type="button" data-refresh>Refresh</button>
           <button class="btn btn-primary btn-sm" type="button" data-csv>Download CSV</button>
           <p data-count class="count"></p>
@@ -53,14 +54,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   /* The "Entry?" column is how the head arbiter sees what to add to chess-results: only a green "Entry" is a finished registration. */
   .panel :global(.entry-badge) { font-weight: 500; white-space: nowrap; }
   .panel :global(.entry-yes) { color: #8fd9a8; }
-  .panel :global(.entry-check) { color: #f0c674; }
   .panel :global(.entry-no) { color: var(--muted); }
-  .panel :global(.entry-removed) { color: var(--danger); }
   .panel :global(tr.not-entry td) { opacity: 0.6; }
   .panel :global(tr.not-entry td.entry-cell) { opacity: 1; }
   .count { flex-basis: 100%; font-size: var(--text-base); color: var(--muted); }
   .count :global(strong) { color: #8fd9a8; font-size: 1.35rem; font-weight: 500; }
-  .count :global(.check-n) { color: #f0c674; }
+
 
   /* Text boxes look like plain text until clicked, then become editable. */
   .panel :global(input.cell) {
@@ -79,7 +78,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   // The key lives only in memory: reloading the page asks for it again, and nothing is written to browser storage.
   type Row = {
     id: string; created_at: string; name: string; email: string; phone: string; fide_id: string | null; title: string | null; rating: number | null;
-    birth_year: number; federation: string; bus: number; total_cents: number; payment_status: string; review_status: string; note: string | null;
+    birth_year: number; federation: string; bus: number; total_cents: number; refunded_cents: number; payment_status: string; review_status: string; note: string | null;
   };
   let key = '';
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -95,31 +94,24 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     return input;
   }
 
-  /** What a registration is, for the organiser: only paid and free registrations are entries. */
-  type Kind = 'entry' | 'check' | 'unpaid' | 'refunded' | 'removed';
-  const kindOf = (r: Row): Kind =>
-    r.review_status === 'rejected' ? 'removed'
-    : r.payment_status === 'pending' ? 'unpaid'
-    : r.payment_status === 'refunded' ? 'refunded'
-    : r.payment_status === 'partially_refunded' ? 'check'
-    : 'entry';
+  /** What a registration is, for the organiser: only paid and free registrations are entries. Removed ones are never listed. */
+  type Kind = 'entry' | 'unpaid' | 'refunded';
+  // Any refund means the player cancelled (there are no separate refunds, a cancellation returns 75 % of the total).
+  const kindOf = (r: Row): Kind => (r.payment_status === 'pending' ? 'unpaid' : ['refunded', 'partially_refunded'].includes(r.payment_status) ? 'refunded' : 'entry');
   const BADGE: Record<Kind, [string, string]> = {
     entry: ['✓ Entry', 'entry-yes'],
-    check: ['⚠ Partly refunded: check', 'entry-check'],
     unpaid: ['✗ Not paid: not an entry', 'entry-no'],
-    refunded: ['✗ Refunded: not an entry', 'entry-no'],
-    removed: ['✗ Removed: not an entry', 'entry-removed'],
+    refunded: ['✗ Cancelled, refunded: not an entry', 'entry-no'],
   };
+  const includeParam = () => [$<HTMLInputElement>('[data-unpaid]').checked && 'unpaid', $<HTMLInputElement>('[data-refunded]').checked && 'refunded'].filter(Boolean).join(',');
 
   async function load() {
-    const showAll = $<HTMLInputElement>('[data-all]').checked;
-    // Always fetch everything: the page itself decides what is an entry, so that nothing unpaid can be mistaken for one.
-    const res = await api('/api/admin/registrations?include=all');
+    const include = includeParam();
+    const res = await api(`/api/admin/registrations${include ? `?include=${include}` : ''}`);
     if (res.status === 401 || res.status === 503) throw new Error(res.status === 401 ? 'Wrong access key.' : 'The organiser interface is not set up yet.');
-    const { registrations: everything } = (await res.json()) as { registrations: Row[] };
-    const counts: Record<Kind, number> = { entry: 0, check: 0, unpaid: 0, refunded: 0, removed: 0 };
-    for (const r of everything) counts[kindOf(r)]++;
-    const registrations = showAll ? everything : everything.filter((r) => ['entry', 'check'].includes(kindOf(r)));
+    const { registrations } = (await res.json()) as { registrations: Row[] };
+    const counts: Record<Kind, number> = { entry: 0, unpaid: 0, refunded: 0 };
+    for (const r of registrations) counts[kindOf(r)]++;
     const body = $('[data-rows]');
     body.replaceChildren();
     for (const r of registrations) {
@@ -134,21 +126,23 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       cell(tr, String(r.birth_year));
       cell(tr, `${r.email} ${r.phone}`, 'wrap');
       cell(tr, r.bus ? 'yes' : '');
-      cell(tr, r.payment_status === 'not_required' ? 'free' : `${r.total_cents / 100} € ${r.payment_status}`);
+      cell(tr, r.payment_status === 'not_required' ? 'free'
+        : r.payment_status === 'pending' ? `${r.total_cents / 100} € not paid`
+        : kindOf(r) === 'refunded' ? `${r.total_cents / 100} € paid, ${r.refunded_cents / 100} € refunded`
+        : `${r.total_cents / 100} € paid`);
       const note = editable(r.note ?? '', 'cell note', `Note for ${r.name}`, 'add a note');
-      const removed = r.review_status === 'rejected';
       const kind = kindOf(r);
-      if (kind !== 'entry' && kind !== 'check') tr.className = 'not-entry';
+      if (kind !== 'entry') tr.className = 'not-entry';
       cell(tr, BADGE[kind][0], `entry-cell entry-badge ${BADGE[kind][1]}`);
       cell(tr, '').append(note);
       const actions = document.createElement('div');
       actions.className = 'actions';
       cell(tr, '').append(actions);
-      for (const [status, label] of removed ? [['accepted', 'Restore'], ['rejected', 'Save']] as const : [['rejected', 'Remove'], ['accepted', 'Save']] as const) {
+      for (const [status, label] of [['rejected', 'Remove'], ['accepted', 'Save']] as const) {
         const b = document.createElement('button');
         b.type = 'button'; b.className = `btn btn-ghost btn-sm${label === 'Remove' ? ' danger' : ''}`; b.textContent = label;
         b.addEventListener('click', async () => {
-          if (label === 'Remove' && !confirm(`Remove ${r.name} from the entry list? This does not refund the payment: refund in Stripe if needed.`)) return;
+          if (label === 'Remove' && !confirm(`Remove ${r.name} for good? They disappear from this list and are not shown again. This does not refund a payment: refund in Stripe if needed.`)) return;
           b.disabled = true;
           await api(`/api/admin/registrations/${encodeURIComponent(r.id)}`, { method: 'POST', body: JSON.stringify({ review_status: status, note: note.value, name: nameInput.value }) });
           await load().catch(() => {});
@@ -162,13 +156,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     const strong = document.createElement('strong');
     strong.textContent = `${counts.entry} ${counts.entry === 1 ? 'entry' : 'entries'}`;
     count.append(strong, ' (paid or free) to add to chess-results.');
-    if (counts.check) {
-      const w = document.createElement('span');
-      w.className = 'check-n';
-      w.textContent = ` ${counts.check} partly refunded: check before adding.`;
-      count.append(w);
-    }
-    if (showAll) count.append(` Not entries, shown below: ${counts.unpaid} not paid, ${counts.refunded} refunded, ${counts.removed} removed.`);
+    const extra = [counts.unpaid && `${counts.unpaid} not paid`, counts.refunded && `${counts.refunded} refunded`].filter(Boolean);
+    if (extra.length) count.append(` Not entries, shown below: ${extra.join(', ')}.`);
   }
 
   async function showFideAge() {
@@ -198,10 +187,11 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     }
   });
   $('[data-refresh]').addEventListener('click', () => load().catch(() => {}));
-  $('[data-all]').addEventListener('change', () => load().catch(() => {}));
+  $('[data-unpaid]').addEventListener('change', () => load().catch(() => {}));
+  $('[data-refunded]').addEventListener('change', () => load().catch(() => {}));
   $('[data-csv]').addEventListener('click', async () => {
-    const all = $<HTMLInputElement>('[data-all]').checked;
-    const res = await api(`/api/admin/registrations?format=csv${all ? '&include=all' : ''}`);
+    const include = includeParam();
+    const res = await api(`/api/admin/registrations?format=csv${include ? `&include=${include}` : ''}`);
     if (!res.ok) return;
     const url = URL.createObjectURL(await res.blob());
     const a = Object.assign(document.createElement('a'), { href: url, download: 'registrations.csv' });

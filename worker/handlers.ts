@@ -194,11 +194,12 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
 
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/api/admin/registrations') {
-    const rows = await listRegistrations(env.DB, url.searchParams.get('include') === 'all');
+    // include=unpaid,refunded adds those to the entries; include=all adds everything, removed registrations too.
+    const wanted = (url.searchParams.get('include') ?? '').split(',');
+    const all = wanted.includes('all');
+    const rows = await listRegistrations(env.DB, { unpaid: all || wanted.includes('unpaid'), refunded: all || wanted.includes('refunded'), removed: all });
     if (url.searchParams.get('format') === 'csv') {
-      // The export is the entry list: removed and fully refunded registrations are left out unless everything was asked for.
-      const entries = url.searchParams.get('include') === 'all' ? rows : rows.filter((r) => r.review_status !== 'rejected' && r.payment_status !== 'refunded');
-      return new Response(toCsv(entries), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="registrations.csv"', 'cache-control': 'no-store' } });
+      return new Response(toCsv(rows), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="registrations.csv"', 'cache-control': 'no-store' } });
     }
     return json({ registrations: rows });
   }
