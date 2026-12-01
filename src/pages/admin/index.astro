@@ -52,6 +52,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   .panel :global(tr.removed td) { opacity: 0.55; }
   .panel :global(.status-accepted) { color: var(--ice); }
   .panel :global(.status-rejected) { color: var(--danger); }
+  .panel :global(.status-muted) { color: var(--muted); }
+  .panel :global(tr.unpaid td) { opacity: 0.75; }
 
   /* Text boxes look like plain text until clicked, then become editable. */
   .panel :global(input.cell) {
@@ -109,7 +111,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       const note = editable(r.note ?? '', 'cell note', `Note for ${r.name}`, 'add a note');
       const removed = r.review_status === 'rejected';
       if (removed) tr.className = 'removed';
-      cell(tr, removed ? 'Removed' : 'Accepted', removed ? 'status-rejected' : 'status-accepted');
+      // "Accepted" is the organiser's review: every registration starts as accepted unless it is removed. It only counts as an
+      // entry once it is paid (or free), so a registration that has not been paid, or has been refunded in full, says so instead.
+      const [statusText, statusClass] = removed ? ['Removed', 'status-rejected']
+        : r.payment_status === 'pending' ? ['Not paid', 'status-muted']
+        : r.payment_status === 'refunded' ? ['Refunded', 'status-muted']
+        : ['Accepted', 'status-accepted'];
+      if (!removed && statusClass === 'status-muted') tr.className = 'unpaid';
+      cell(tr, statusText, statusClass);
       cell(tr, '').append(note);
       const actions = document.createElement('div');
       actions.className = 'actions';
