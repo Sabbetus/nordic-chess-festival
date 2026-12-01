@@ -15,15 +15,15 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       <div class="panel" data-panel hidden>
         <p class="banner" data-fide hidden></p>
         <div class="bar">
-          <label class="check"><input type="checkbox" data-all /> Show unpaid attempts too</label>
+          <label class="check"><input type="checkbox" data-all /> Also show what is not an entry (not paid, refunded, removed)</label>
           <button class="btn btn-ghost btn-sm" type="button" data-refresh>Refresh</button>
           <button class="btn btn-primary btn-sm" type="button" data-csv>Download CSV</button>
-          <span data-count class="muted"></span>
+          <p data-count class="count"></p>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Registered</th><th>Name</th><th>Fed</th><th>FIDE ID</th><th>Title</th><th>Rating</th><th>Born</th><th>Contact</th><th>Bus</th><th>Paid</th><th>Status</th><th>Note</th><th></th></tr>
+              <tr><th>Registered</th><th>Name</th><th>Fed</th><th>FIDE ID</th><th>Title</th><th>Rating</th><th>Born</th><th>Contact</th><th>Bus</th><th>Paid</th><th>Entry?</th><th>Note</th><th></th></tr>
             </thead>
             <tbody data-rows></tbody>
           </table>
@@ -50,10 +50,17 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   .panel :global(th), .panel :global(td) { padding: 0.6rem 0.65rem; font-size: var(--text-sm); vertical-align: middle; }
   .panel :global(td.wrap) { white-space: normal; min-width: 12rem; }
   .panel :global(tr.removed td) { opacity: 0.55; }
-  .panel :global(.status-accepted) { color: var(--ice); }
-  .panel :global(.status-rejected) { color: var(--danger); }
-  .panel :global(.status-muted) { color: var(--muted); }
-  .panel :global(tr.unpaid td) { opacity: 0.75; }
+  /* The "Entry?" column is how the head arbiter sees what to add to chess-results: only a green "Entry" is a finished registration. */
+  .panel :global(.entry-badge) { font-weight: 500; white-space: nowrap; }
+  .panel :global(.entry-yes) { color: #8fd9a8; }
+  .panel :global(.entry-check) { color: #f0c674; }
+  .panel :global(.entry-no) { color: var(--muted); }
+  .panel :global(.entry-removed) { color: var(--danger); }
+  .panel :global(tr.not-entry td) { opacity: 0.6; }
+  .panel :global(tr.not-entry td.entry-cell) { opacity: 1; }
+  .count { flex-basis: 100%; font-size: var(--text-base); color: var(--muted); }
+  .count :global(strong) { color: #8fd9a8; font-size: 1.35rem; font-weight: 500; }
+  .count :global(.check-n) { color: #f0c674; }
 
   /* Text boxes look like plain text until clicked, then become editable. */
   .panel :global(input.cell) {
@@ -88,11 +95,31 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     return input;
   }
 
+  /** What a registration is, for the organiser: only paid and free registrations are entries. */
+  type Kind = 'entry' | 'check' | 'unpaid' | 'refunded' | 'removed';
+  const kindOf = (r: Row): Kind =>
+    r.review_status === 'rejected' ? 'removed'
+    : r.payment_status === 'pending' ? 'unpaid'
+    : r.payment_status === 'refunded' ? 'refunded'
+    : r.payment_status === 'partially_refunded' ? 'check'
+    : 'entry';
+  const BADGE: Record<Kind, [string, string]> = {
+    entry: ['✓ Entry', 'entry-yes'],
+    check: ['⚠ Partly refunded: check', 'entry-check'],
+    unpaid: ['✗ Not paid: not an entry', 'entry-no'],
+    refunded: ['✗ Refunded: not an entry', 'entry-no'],
+    removed: ['✗ Removed: not an entry', 'entry-removed'],
+  };
+
   async function load() {
-    const all = $<HTMLInputElement>('[data-all]').checked;
-    const res = await api(`/api/admin/registrations${all ? '?include=all' : ''}`);
+    const showAll = $<HTMLInputElement>('[data-all]').checked;
+    // Always fetch everything: the page itself decides what is an entry, so that nothing unpaid can be mistaken for one.
+    const res = await api('/api/admin/registrations?include=all');
     if (res.status === 401 || res.status === 503) throw new Error(res.status === 401 ? 'Wrong access key.' : 'The organiser interface is not set up yet.');
-    const { registrations } = (await res.json()) as { registrations: Row[] };
+    const { registrations: everything } = (await res.json()) as { registrations: Row[] };
+    const counts: Record<Kind, number> = { entry: 0, check: 0, unpaid: 0, refunded: 0, removed: 0 };
+    for (const r of everything) counts[kindOf(r)]++;
+    const registrations = showAll ? everything : everything.filter((r) => ['entry', 'check'].includes(kindOf(r)));
     const body = $('[data-rows]');
     body.replaceChildren();
     for (const r of registrations) {
@@ -110,15 +137,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       cell(tr, r.payment_status === 'not_required' ? 'free' : `${r.total_cents / 100} € ${r.payment_status}`);
       const note = editable(r.note ?? '', 'cell note', `Note for ${r.name}`, 'add a note');
       const removed = r.review_status === 'rejected';
-      if (removed) tr.className = 'removed';
-      // "Accepted" is the organiser's review: every registration starts as accepted unless it is removed. It only counts as an
-      // entry once it is paid (or free), so a registration that has not been paid, or has been refunded in full, says so instead.
-      const [statusText, statusClass] = removed ? ['Removed', 'status-rejected']
-        : r.payment_status === 'pending' ? ['Not paid', 'status-muted']
-        : r.payment_status === 'refunded' ? ['Refunded', 'status-muted']
-        : ['Accepted', 'status-accepted'];
-      if (!removed && statusClass === 'status-muted') tr.className = 'unpaid';
-      cell(tr, statusText, statusClass);
+      const kind = kindOf(r);
+      if (kind !== 'entry' && kind !== 'check') tr.className = 'not-entry';
+      cell(tr, BADGE[kind][0], `entry-cell entry-badge ${BADGE[kind][1]}`);
       cell(tr, '').append(note);
       const actions = document.createElement('div');
       actions.className = 'actions';
@@ -136,7 +157,18 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       }
       body.append(tr);
     }
-    $('[data-count]').textContent = `${registrations.length} shown`;
+    const count = $('[data-count]');
+    count.replaceChildren();
+    const strong = document.createElement('strong');
+    strong.textContent = `${counts.entry} ${counts.entry === 1 ? 'entry' : 'entries'}`;
+    count.append(strong, ' (paid or free) to add to chess-results.');
+    if (counts.check) {
+      const w = document.createElement('span');
+      w.className = 'check-n';
+      w.textContent = ` ${counts.check} partly refunded: check before adding.`;
+      count.append(w);
+    }
+    if (showAll) count.append(` Not entries, shown below: ${counts.unpaid} not paid, ${counts.refunded} refunded, ${counts.removed} removed.`);
   }
 
   async function showFideAge() {
