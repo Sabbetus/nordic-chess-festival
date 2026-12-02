@@ -14,7 +14,7 @@ The Main Event is a nine-round open tournament with one round per day, rated by 
 
 The festival brings internationally known players to Kangasala:
 
-- **GM Nigel Short**, former World Championship challenger
+- **GM Nigel Short**, World Championship challenger in 1993
 - **IM Eric Rosen**, one of the best-known chess streamers in the world
 - **FM Bodhana Sivanandan**, chess prodigy and British Women's Champion
 - **GM Tomi Nybäck**, the strongest Finnish player of all time

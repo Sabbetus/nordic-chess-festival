@@ -54,7 +54,7 @@ const fi: Messages = {
   home: {
     eyebrow: 'Kangasala · 12.–20.6.2027',
     leadLines: [
-      'Entinen maailmanmestaruushaastaja.',
+      'Maailmanmestaruushaastaja.',
       'Suomen kaikkien aikojen vahvin pelaaja.',
       'Pohjoismaiden ja Baltian mestareita.',
       'Suosittuja sisällöntuottajia.',

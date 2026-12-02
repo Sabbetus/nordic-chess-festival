@@ -53,7 +53,7 @@ const en = {
   home: {
     eyebrow: 'Kangasala, Finland · 12–20 June 2027',
     leadLines: [
-      'A former World Championship challenger.',
+      'A World Championship challenger.',
       'Strongest Finnish player of\u00A0all\u00A0time.',
       'Nordic and Baltic champions.',
       'Popular content creators.',

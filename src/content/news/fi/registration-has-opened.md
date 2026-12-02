@@ -14,7 +14,7 @@ Pääturnaus on yhdeksänkierroksinen avoin turnaus, jossa pelataan yksi kierros
 
 Festivaali tuo Kangasalle kansainvälisesti tunnettuja pelaajia:
 
-- **SM Nigel Short**, entinen maailmanmestaruushaastaja
+- **SM Nigel Short**, maailmanmestaruushaastaja vuonna 1993
 - **KvM Eric Rosen**, yksi maailman tunnetuimmista shakin striimaajista
 - **FM Bodhana Sivanandan**, huippulupaus ja Britannian naisten mestari
 - **SM Tomi Nybäck**, kaikkien aikojen vahvin suomalaispelaaja
