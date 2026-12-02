@@ -9,8 +9,8 @@ rating:
 peakRating: 2497
 photo: ../../assets/guests/mika-karttunen.jpg
 photoCredit: "Mika Karttunen"
-photoPosition: "50% 30%"
-socialCropY: 0.2
+photoPosition: "50% 25%"
+socialCropY: 0.12
 order: 8
 tagline:
   en: Seven-time Finnish champion and chess content creator
