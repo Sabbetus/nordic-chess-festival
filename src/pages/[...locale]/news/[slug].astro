@@ -2,7 +2,6 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { locales, defaultLocale, localePath, messages, formatDate } from "../../../i18n/utils";
-import { festival } from "../../../data/fees";
 import { site } from "../../../data/site";
 
 export async function getStaticPaths() {
@@ -31,7 +30,6 @@ const jsonLd = {
   mainEntityOfPage: new URL(localePath(lang, `/news/${slug}/`), site.url).href,
   image: `${site.url}/preview.jpg`,
   publisher: { "@type": "Organization", name: site.organiser, url: site.url },
-  about: { "@type": "SportsEvent", name: `${festival.name} ${festival.year}` },
 };
 ---
 
