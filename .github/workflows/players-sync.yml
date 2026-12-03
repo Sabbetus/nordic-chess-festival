@@ -8,8 +8,22 @@
 name: Sync players from chess-results
 
 on:
+  # One cron line per run, not a single '23 */2 * * *': GitHub schedules each cron line on its own, and a single
+  # multi-hour line was run only about once a day here (2 Dec: one run in two days). Separate lines are run far more
+  # reliably (the same fix the news site's social workflow uses).
   schedule:
-    - cron: '23 */2 * * *'
+    - cron: '23 0 * * *'
+    - cron: '23 2 * * *'
+    - cron: '23 4 * * *'
+    - cron: '23 6 * * *'
+    - cron: '23 8 * * *'
+    - cron: '23 10 * * *'
+    - cron: '23 12 * * *'
+    - cron: '23 14 * * *'
+    - cron: '23 16 * * *'
+    - cron: '23 18 * * *'
+    - cron: '23 20 * * *'
+    - cron: '23 22 * * *'
   workflow_dispatch:
 
 concurrency:
