@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-03T12:40:28.353Z",
+  "updatedAt": "2026-12-04T09:45:05.825Z",
   "players": [
     {
       "name": "Short, Nigel D",
@@ -84,6 +84,11 @@
       "fed": "BOL",
       "title": "WCM",
       "rating": 1855
+    },
+    {
+      "name": "Kaitila, Aleksi",
+      "fed": "FIN",
+      "rating": 1681
     }
   ]
 }
