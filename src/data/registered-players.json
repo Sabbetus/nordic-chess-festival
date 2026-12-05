@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T09:45:05.825Z",
+  "updatedAt": "2026-12-05T13:31:40.755Z",
   "players": [
     {
       "name": "Short, Nigel D",
@@ -86,9 +86,19 @@
       "rating": 1855
     },
     {
+      "name": "Nord, Aleksander Milan",
+      "fed": "NOR",
+      "rating": 1821
+    },
+    {
       "name": "Kaitila, Aleksi",
       "fed": "FIN",
       "rating": 1681
+    },
+    {
+      "name": "Nord, Lars Olof",
+      "fed": "NOR",
+      "rating": 1662
     }
   ]
 }
