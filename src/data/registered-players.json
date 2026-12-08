@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T21:55:56.126Z",
+  "updatedAt": "2026-12-08T20:35:00.451Z",
   "players": [
     {
       "name": "Short, Nigel D",
@@ -78,6 +78,17 @@
       "fed": "FIN",
       "title": "FM",
       "rating": 2117
+    },
+    {
+      "name": "Tuominen, Tanja",
+      "fed": "FIN",
+      "title": "WIM",
+      "rating": 2055
+    },
+    {
+      "name": "Tuominen, Matias",
+      "fed": "FIN",
+      "rating": 1997
     },
     {
       "name": "Prado, Alexandra",
