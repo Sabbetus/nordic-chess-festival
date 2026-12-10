@@ -60,7 +60,7 @@ const jsonLd = {
     name: venue.name,
     address: { '@type': 'PostalAddress', streetAddress: venue.street, addressLocality: venue.city, addressCountry: venue.countryCode },
   },
-  organizer: { '@type': 'Organization', name: site.organiser, url: site.url, email: site.email },
+  organizer: { '@type': 'Organization', name: site.organiser, url: site.url, email: site.email, sameAs: site.social.map((x) => x.url) },
   image: `${site.url}/preview.jpg`,
   sport: 'Chess',
   offers: {

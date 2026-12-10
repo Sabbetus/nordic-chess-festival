@@ -53,7 +53,7 @@ const jsonLd = [
         addressCountry: venue.countryCode,
       },
     },
-    organizer: { '@type': 'Organization', name: site.organiser, url: site.url, email: site.email },
+    organizer: { '@type': 'Organization', name: site.organiser, url: site.url, email: site.email, sameAs: site.social.map((x) => x.url) },
     url: site.url,
     image: `${site.url}/preview.jpg`,
     sport: 'Chess',

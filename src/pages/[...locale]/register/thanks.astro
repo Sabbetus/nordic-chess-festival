@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import PageHero from "../../../components/PageHero.astro";
+import SocialLinks from "../../../components/SocialLinks.astro";
 import { site } from "../../../data/site";
 import { localeStaticPaths, localePath, messages } from "../../../i18n/utils";
 export function getStaticPaths() { return localeStaticPaths(); }
@@ -41,6 +42,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
         </ol>
       </div>
 
+      <div class="follow">
+        <h2>{t.followTitle}</h2>
+        <p>{t.followText}</p>
+        <SocialLinks lang={lang} />
+      </div>
+
       <p class="contact">{t.contact}</p>
       <p class="btn-row"><a class="btn btn-ghost" href={localePath(lang, '/')}>← {t.back}</a></p>
     </div>
@@ -56,6 +63,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .confirm p { color: var(--white); font-size: var(--text-lg); line-height: 1.6; }
   .tick { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid var(--ice); color: var(--ice); }
+  .follow { display: grid; gap: var(--space-3); }
+  .follow h2 { font-size: var(--text-h3); }
+  .follow p { color: var(--muted); }
   .next h2 { font-size: var(--text-h3); margin-bottom: var(--space-4); }
   .next ol { list-style: none; display: grid; border-top: 1px solid var(--line); }
   .next li { display: grid; grid-template-columns: 3.5rem 1fr; align-items: baseline; padding-block: var(--space-4); border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--text-lg); }

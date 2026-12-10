@@ -1,4 +1,5 @@
 ---
+import SocialLinks from './SocialLinks.astro';
 import { site } from '../data/site';
 import { messages, type Locale } from '../i18n/utils';
 
@@ -15,6 +16,10 @@ const n = messages[lang].home.newsletter;
       <a class="btn btn-primary" href={site.newsletterUrl} target="_blank" rel="noopener">{n.cta} <span class="arrow" aria-hidden="true">→</span></a>
     </p>
     <p class="note">{n.note}</p>
+    <div class="follow">
+      <p class="note">{n.follow}</p>
+      <SocialLinks lang={lang} />
+    </div>
   </div>
 </section>
 
@@ -28,5 +33,7 @@ const n = messages[lang].home.newsletter;
   .newsletter h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
   .newsletter .lead { margin-inline: auto; }
   .newsletter .btn-row { justify-content: center; }
+  .follow { display: grid; justify-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+  .follow :global(.social) { justify-content: center; }
   .note { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }
 </style>

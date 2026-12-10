@@ -29,7 +29,7 @@ const jsonLd = {
   inLanguage: lang,
   mainEntityOfPage: new URL(localePath(lang, `/news/${slug}/`), site.url).href,
   image: `${site.url}/preview.jpg`,
-  publisher: { "@type": "Organization", name: site.organiser, url: site.url },
+  publisher: { "@type": "Organization", name: site.organiser, url: site.url, sameAs: site.social.map((x) => x.url) },
 };
 ---
 

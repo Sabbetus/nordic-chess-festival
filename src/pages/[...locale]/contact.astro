@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHero from "../../components/PageHero.astro";
+import SocialLinks from "../../components/SocialLinks.astro";
 import { localeStaticPaths, messages } from "../../i18n/utils";
 export function getStaticPaths() { return localeStaticPaths(); }
 const { lang } = Astro.props;
@@ -16,6 +17,14 @@ const c = m.contact;
       <div class="email-row">
         <h3 role="heading" aria-level="2">{c.emailTitle}</h3>
         <a href={`mailto:${site.email}`}>{site.email}</a>
+      </div>
+
+      <div class="social-block">
+        <div>
+          <h3 role="heading" aria-level="2">{c.socialTitle}</h3>
+          <p>{c.socialText}</p>
+        </div>
+        <SocialLinks lang={lang} variant="list" />
       </div>
 
       <article class="org">
@@ -40,6 +49,9 @@ const c = m.contact;
   .org h3 { margin: 0; }
   .email-row h3 { margin: 0; }
   .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); padding: var(--space-4) var(--space-6); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  .social-block { display: grid; gap: var(--space-4); padding: var(--box-pad); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+  .social-block h3 { margin: 0 0 var(--space-2); }
+  .social-block p { color: var(--muted); }
   .org { display: grid; grid-template-columns: 1fr 1.4fr; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); overflow: hidden; }
   .org-info, .org-purpose { padding: var(--box-pad); display: grid; gap: var(--space-3); align-content: start; }
   .org-purpose { border-left: 1px solid var(--line-strong); background: var(--ice-dim); }
