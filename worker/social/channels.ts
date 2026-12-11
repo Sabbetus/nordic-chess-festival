@@ -7,6 +7,8 @@ import { ApiError, GRAPH, THREADS, api, xAccessToken } from './tokens.ts';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Tests turn the waiting off. */
+/** Threads allows one topic tag per post, sent in its own field. */
+export const THREADS_TOPIC = 'Chess';
 export const timing = { poll: 3000, tries: 20 };
 
 const form = (o: Record<string, string>) => ({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
@@ -35,7 +37,7 @@ async function instagram(env: Env, post: Post): Promise<string> {
 async function threads(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'threads'); const user = await getToken(env.DB!, 'threads_id');
   if (!token || !user) throw new ApiError('not set up (run setup)');
-  const c = await api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'IMAGE', image_url: post.image, text: post.threads, alt_text: post.alt, access_token: token.value }));
+  const c = await api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'IMAGE', image_url: post.image, text: post.threads, alt_text: post.alt, topic_tag: THREADS_TOPIC, access_token: token.value }));
   for (let i = 0; i < timing.tries; i++) {
     const s = await api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`);
     if (s.status === 'FINISHED') break;

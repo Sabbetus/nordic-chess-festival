@@ -99,6 +99,9 @@ test('live: posts to each channel, advances once a day, then pauses after the cy
   const fb = calls.find((c) => c.url.includes('/photos'))!;
   assert.match(fb.body, /social%2Fguests%2Fnigel-short\.jpg/);
   assert.match(fb.body, /access_token=PT/);
+  const th = calls.find((c) => c.url.endsWith('/threads'))!;
+  assert.match(th.body, /topic_tag=Chess(&|$)/); // Threads' one topic tag goes in its own field
+  assert.doesNotMatch(decodeURIComponent(th.body), /text=[^&]*#/);
   assert.equal((await getState(env.DB!)).nextIndex, 1);
   // The same day again: nothing.
   assert.equal((await runDaily(env, new Date('2026-12-14T08:30:00Z'))).skipped, 'already posted today');
