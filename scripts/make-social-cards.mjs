@@ -25,7 +25,7 @@ const FORMATS = {
 for (const f of Object.values(FORMATS)) mkdirSync(join(root, 'public/social', f.out), { recursive: true });
 
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'public/fonts', f)).toString('base64')}`;
-/** The first paragraph of the English bio; the story picture keeps as many whole sentences as fit in ABOUT_LINES lines. */
+/** The first paragraph of the English bio; the story picture keeps as many whole sentences as fit in ABOUT_LINES lines, plus a comma-cut start of the next one. */
 const firstParagraph = (g) => String(g.bio?.en ?? '').trim().split(/\n\s*\n/)[0].trim();
 const ABOUT_LINES = 3;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -88,22 +88,28 @@ for (const g of guests) {
       while (el.scrollWidth > max && size > 40) el.style.fontSize = `${--size}px`;
     });
     if (f.story) {
-      // Whole sentences only: add them one by one while the text stays within ABOUT_LINES lines; drop the box if not even one fits.
+      // Whole sentences while they fit in ABOUT_LINES lines. If the next sentence does not fit, its longest start that ends at a comma
+      // and still fits is added, closed with a full stop (the same rule as the X text), but never inside a list of numbers. Nothing fits at all: no bio box.
       const kept = await page.evaluate((lines) => {
         const el = document.querySelector('.about');
         const sentences = el.textContent.split(/(?<=[.!?])\s+/);
-        const fits = () => el.getBoundingClientRect().height <= lines * parseFloat(getComputedStyle(el).lineHeight) + 1;
+        const fits = (t) => { el.textContent = t; return el.getBoundingClientRect().height <= lines * parseFloat(getComputedStyle(el).lineHeight) + 1; };
+        const join = (a, b) => (a ? `${a} ${b}` : b);
         let text = '';
-        for (const sentence of sentences) {
-          const next = text ? `${text} ${sentence}` : sentence;
-          el.textContent = next;
-          if (!fits()) break;
-          text = next;
+        let i = 0;
+        while (i < sentences.length && fits(join(text, sentences[i]))) text = join(text, sentences[i++]);
+        if (i < sentences.length) {
+          const next = sentences[i];
+          for (let c = next.lastIndexOf(', '); c > 0; c = next.lastIndexOf(', ', c - 1)) {
+            if (/\d$/.test(next.slice(0, c)) && /^\d/.test(next.slice(c + 2))) continue; // never cut inside a list of years or numbers
+            const candidate = join(text, `${next.slice(0, c)}.`);
+            if (candidate.length - text.length >= 30 && fits(candidate)) { text = candidate; break; }
+          }
         }
         if (text) el.textContent = text; else el.remove();
         return text;
       }, ABOUT_LINES);
-      console.log(`  ${g.slug}: ${kept ? kept.length + ' characters of bio' : 'no bio (first sentence too long)'}`);
+      console.log(`  ${g.slug}: ${kept || '(no bio)'}`);
     }
     await page.screenshot({ path: join(root, 'public/social', f.out, `${g.slug}.jpg`), type: 'jpeg', quality: 88 });
   }
