@@ -31,7 +31,18 @@ async function instagram(env: Env, post: Post): Promise<string> {
     await sleep(timing.poll);
   }
   const r = await api(`${GRAPH}/${ig.value}/media_publish`, form({ creation_id: c.id, access_token: token.value }));
-  return String(r.id);
+  // The story (disappears after 24 hours). The feed post is already out, so a story failure is reported but does not fail the channel.
+  try {
+    const sc = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.image, media_type: 'STORIES', access_token: token.value }));
+    for (let i = 0; i < timing.tries; i++) {
+      const s = await api(`${GRAPH}/${sc.id}?${new URLSearchParams({ fields: 'status_code', access_token: token.value })}`);
+      if (s.status_code === 'FINISHED') break;
+      if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new ApiError(`Instagram could not process the story (${s.status_code})`);
+      await sleep(timing.poll);
+    }
+    const sr = await api(`${GRAPH}/${ig.value}/media_publish`, form({ creation_id: sc.id, access_token: token.value }));
+    return `${r.id}, story ${sr.id}`;
+  } catch (e) { return `${r.id}, story FAILED: ${(e as Error).message}`; }
 }
 
 async function threads(env: Env, post: Post): Promise<string> {

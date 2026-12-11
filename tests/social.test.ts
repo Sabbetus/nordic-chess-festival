@@ -99,6 +99,11 @@ test('live: posts to each channel, advances once a day, then pauses after the cy
   const fb = calls.find((c) => c.url.includes('/photos'))!;
   assert.match(fb.body, /social%2Fguests%2Fnigel-short\.jpg/);
   assert.match(fb.body, /access_token=PT/);
+  const igMedia = calls.filter((c) => /\/456\/media$/.test(c.url));
+  assert.equal(igMedia.length, 2); // the feed post, then the story
+  assert.doesNotMatch(igMedia[0].body, /STORIES/);
+  assert.match(igMedia[1].body, /media_type=STORIES/);
+  assert.match(r.results![1].detail, /^ig_1, story ig_1$/);
   const th = calls.find((c) => c.url.endsWith('/threads'))!;
   assert.match(th.body, /topic_tag=Chess(&|$)/); // Threads' one topic tag goes in its own field
   assert.doesNotMatch(decodeURIComponent(th.body), /text=[^&]*#/);
@@ -204,4 +209,17 @@ test('X posts with the OAuth 2.0 bearer token: media upload, then the post', asy
   assert.equal(r.results?.[0].status, 'ok', JSON.stringify(r));
   assert.deepEqual(xcalls.map((c) => c.url), ['https://api.x.com/2/media/upload', 'https://api.x.com/2/tweets']);
   assert.ok(xcalls.every((c) => c.auth === 'Bearer ACC'));
+});
+
+test('a failing Instagram story is reported but does not fail the feed post', async () => {
+  await tokens();
+  await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'instagram');
+  const inner = globalThis.fetch;
+  globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
+    if (typeof init?.body === 'string' && init.body.includes('STORIES')) return Response.json({ error: { message: 'story refused' } }, { status: 400 });
+    return inner(input, init);
+  }) as typeof fetch;
+  const r = await runDaily(env, TEN);
+  assert.equal(r.results?.[0].status, 'ok');
+  assert.match(r.results![0].detail, /^ig_1, story FAILED: .*story refused/);
 });
