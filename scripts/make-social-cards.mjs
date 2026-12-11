@@ -25,18 +25,9 @@ const FORMATS = {
 for (const f of Object.values(FORMATS)) mkdirSync(join(root, 'public/social', f.out), { recursive: true });
 
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'public/fonts', f)).toString('base64')}`;
-/** The first paragraph of the English bio, cut at a full sentence or a comma that fits (same rule as the X text in worker/social/text.ts). */
-function excerpt(g, max = 250) {
-  const text = String(g.bio?.en ?? '').trim().split(/\n\s*\n/)[0].trim();
-  if (text.length <= max) return text;
-  const head = text.slice(0, max);
-  const stop = Math.max(head.lastIndexOf('. '), head.lastIndexOf('! '), head.lastIndexOf('? '));
-  const comma = head.lastIndexOf(', ');
-  const bySentence = stop > 0 ? head.slice(0, stop + 1) : '';
-  const byComma = comma > 0 ? `${head.slice(0, comma)}.` : '';
-  const best = byComma.length > bySentence.length ? byComma : bySentence;
-  return best.length >= 40 ? best : '';
-}
+/** The first paragraph of the English bio; the story picture keeps as many whole sentences as fit in ABOUT_LINES lines. */
+const firstParagraph = (g) => String(g.bio?.en ?? '').trim().split(/\n\s*\n/)[0].trim();
+const ABOUT_LINES = 3;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const css = `
@@ -71,7 +62,7 @@ const html = (g, photo, f) => `<!doctype html><meta charset=utf-8><style>${css}
 ${f.story ? '<div class=kicker>Meet our guest</div>' : ''}
 <div class=name>${esc(g.name)}</div>
 <div class=tagline>${esc(g.tagline.en)}</div>
-${f.story && excerpt(g) ? `<div class=about>${esc(excerpt(g))}</div>` : ''}
+${f.story ? `<div class=about>${esc(firstParagraph(g))}</div>` : ''}
 <div class=rule></div>
 <div class=foot><div class=url>nordicchess.fi</div><div class=where>Kangasala, Finland</div></div>
 </div>`;
@@ -96,6 +87,24 @@ for (const g of guests) {
       let size = 92;
       while (el.scrollWidth > max && size > 40) el.style.fontSize = `${--size}px`;
     });
+    if (f.story) {
+      // Whole sentences only: add them one by one while the text stays within ABOUT_LINES lines; drop the box if not even one fits.
+      const kept = await page.evaluate((lines) => {
+        const el = document.querySelector('.about');
+        const sentences = el.textContent.split(/(?<=[.!?])\s+/);
+        const fits = () => el.getBoundingClientRect().height <= lines * parseFloat(getComputedStyle(el).lineHeight) + 1;
+        let text = '';
+        for (const sentence of sentences) {
+          const next = text ? `${text} ${sentence}` : sentence;
+          el.textContent = next;
+          if (!fits()) break;
+          text = next;
+        }
+        if (text) el.textContent = text; else el.remove();
+        return text;
+      }, ABOUT_LINES);
+      console.log(`  ${g.slug}: ${kept ? kept.length + ' characters of bio' : 'no bio (first sentence too long)'}`);
+    }
     await page.screenshot({ path: join(root, 'public/social', f.out, `${g.slug}.jpg`), type: 'jpeg', quality: 88 });
   }
   console.log('made:', g.slug);
