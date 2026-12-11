@@ -4,7 +4,7 @@ import { buildPost, trimTo, trimClean, xLength, THREADS_LIMIT, X_LIMIT, type Soc
 import { helsinki, runDaily, status } from '../worker/social/run.ts';
 import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
 import { setupTokens, xAuthorize, xConnect, xAccessToken } from '../worker/social/tokens.ts';
-import { timing } from '../worker/social/channels.ts';
+import { timing, instagramStory } from '../worker/social/channels.ts';
 import type { Env } from '../worker/types.ts';
 import { makeDb } from './helpers/d1.ts';
 
@@ -222,4 +222,15 @@ test('a failing Instagram story is reported but does not fail the feed post', as
   const r = await runDaily(env, TEN);
   assert.equal(r.results?.[0].status, 'ok');
   assert.match(r.results![0].detail, /^ig_1, story FAILED: .*story refused/);
+});
+
+test('the story of one guest can be published on its own', async () => {
+  await tokens();
+  const id = await instagramStory(env, buildPost(GUESTS[0]));
+  assert.equal(id, 'ig_1');
+  const igMedia = calls.filter((c) => /\/456\/media$/.test(c.url));
+  assert.equal(igMedia.length, 1);
+  assert.match(igMedia[0].body, /media_type=STORIES/);
+  assert.match(igMedia[0].body, /nigel-short\.jpg/);
+  assert.equal((await getState(env.DB!)).nextIndex, 0); // the cycle does not move
 });
