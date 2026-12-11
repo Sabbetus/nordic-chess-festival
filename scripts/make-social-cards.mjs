@@ -41,7 +41,7 @@ body{width:1080px;height:1350px;background:#0a0a0a;color:#f4f4f4;font-family:'DM
 .rule{height:2px;background:rgba(126,200,227,.5);margin:44px 0 30px}
 .foot{display:flex;justify-content:space-between;align-items:baseline}
 .url{font-weight:500;font-size:50px;color:#7ec8e3}
-.where{font-size:28px;color:#bdbdbd;text-align:right;line-height:1.35}
+.where{font-size:30px;color:#bdbdbd;text-align:right;white-space:nowrap}
 `;
 
 const html = (g, photo) => `<!doctype html><meta charset=utf-8><style>${css}
@@ -52,7 +52,7 @@ const html = (g, photo) => `<!doctype html><meta charset=utf-8><style>${css}
 <div class=name>${esc(g.name)}</div>
 <div class=tagline>${esc(g.tagline.en)}</div>
 <div class=rule></div>
-<div class=foot><div class=url>nordicchess.fi</div><div class=where>Kangasala,<br>Finland</div></div>
+<div class=foot><div class=url>nordicchess.fi</div><div class=where>Kangasala, Finland</div></div>
 </div>`;
 
 const dir = join(root, 'src/content/guests');
