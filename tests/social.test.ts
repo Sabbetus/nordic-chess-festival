@@ -4,7 +4,7 @@ import { buildPost, trimTo, trimClean, xLength, THREADS_LIMIT, X_LIMIT, type Soc
 import { helsinki, runDaily, status } from '../worker/social/run.ts';
 import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
 import { setupTokens, xAuthorize, xConnect, xAccessToken } from '../worker/social/tokens.ts';
-import { timing, instagramStory } from '../worker/social/channels.ts';
+import { timing, instagramStory, facebookStory } from '../worker/social/channels.ts';
 import type { Env } from '../worker/types.ts';
 import { makeDb } from './helpers/d1.ts';
 
@@ -57,6 +57,7 @@ beforeEach(() => {
   globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
     calls.push({ url, method: init?.method ?? 'GET', body: typeof init?.body === 'string' ? init.body : '' });
+    if (url.includes('/photo_stories')) return Response.json({ success: true, post_id: 'fbstory_1' });
     if (url.includes('/photos')) return Response.json({ id: 'p1', post_id: 'page_1' });
     if (url.includes('/media_publish')) return Response.json({ id: 'ig_1' });
     if (/graph\.facebook\.com\/v23\.0\/[^/]+\/media$/.test(url)) return Response.json({ id: 'c1' });
@@ -99,6 +100,12 @@ test('live: posts to each channel, advances once a day, then pauses after the cy
   const fb = calls.find((c) => c.url.includes('/photos'))!;
   assert.match(fb.body, /social%2Fguests%2Fnigel-short\.jpg/);
   assert.match(fb.body, /access_token=PT/);
+  const fbStoryCalls = calls.filter((c) => c.url.includes('/123/photos') || c.url.includes('/123/photo_stories'));
+  assert.equal(fbStoryCalls.length, 3); // the feed photo, an unpublished photo, then the story
+  assert.match(fbStoryCalls[1].body, /social%2Fstories%2Fnigel-short\.jpg/);
+  assert.match(fbStoryCalls[1].body, /published=false/);
+  assert.match(fbStoryCalls[2].body, /photo_id=p1/);
+  assert.equal(r.results![0].detail, 'page_1, story fbstory_1');
   const igMedia = calls.filter((c) => /\/456\/media$/.test(c.url));
   assert.equal(igMedia.length, 2); // the feed post, then the story
   assert.doesNotMatch(igMedia[0].body, /STORIES/);
@@ -234,4 +241,20 @@ test('the story of one guest can be published on its own', async () => {
   assert.match(igMedia[0].body, /media_type=STORIES/);
   assert.match(igMedia[0].body, /social%2Fstories%2Fnigel-short\.jpg/); // the 9:16 picture, not the feed one
   assert.equal((await getState(env.DB!)).nextIndex, 0); // the cycle does not move
+});
+
+test('the Facebook story of one guest can be published on its own, and a failing story does not fail the feed post', async () => {
+  await tokens();
+  assert.equal(await facebookStory(env, buildPost(GUESTS[0])), 'fbstory_1');
+  assert.equal(calls.filter((c) => c.url.includes('/123/photos')).length, 1);
+  assert.equal((await getState(env.DB!)).nextIndex, 0);
+  await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'facebook');
+  const inner = globalThis.fetch;
+  globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
+    if (String(input).includes('/photo_stories')) return Response.json({ error: { message: 'no story' } }, { status: 400 });
+    return inner(input, init);
+  }) as typeof fetch;
+  const r = await runDaily(env, TEN);
+  assert.equal(r.results?.[0].status, 'ok');
+  assert.match(r.results![0].detail, /^page_1, story FAILED: .*no story/);
 });

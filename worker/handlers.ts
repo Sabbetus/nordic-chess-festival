@@ -11,7 +11,7 @@ import { CHANNELS, setState } from './social/store.ts';
 import { ApiError, setupTokens, xAuthorize, xConnect } from './social/tokens.ts';
 import { loadGuests, runDaily, status as socialStatus } from './social/run.ts';
 import { buildPost } from './social/text.ts';
-import { instagramStory } from './social/channels.ts';
+import { facebookStory, instagramStory } from './social/channels.ts';
 
 export const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
@@ -249,11 +249,12 @@ export async function handleSocial(request: Request, env: Env): Promise<Response
     }
   }
   if (url.pathname === '/api/social/story') {
-    // Only the Instagram story of one guest (for a guest whose feed post is already out). Does not move the cycle.
-    const b = (await request.json().catch(() => null)) as { slug?: string } | null;
+    // Only the story of one guest on one channel, instagram (default) or facebook, for a guest whose feed post is already out. Does not move the cycle.
+    const b = (await request.json().catch(() => null)) as { slug?: string; channel?: string } | null;
     const guest = (await loadGuests(env)).find((g) => g.slug === b?.slug);
-    if (!guest) return json({ error: 'bad_request' }, 400);
-    try { return json({ slug: guest.slug, story: await instagramStory(env, buildPost(guest)) }); }
+    const channel = b?.channel ?? 'instagram';
+    if (!guest || (channel !== 'instagram' && channel !== 'facebook')) return json({ error: 'bad_request' }, 400);
+    try { return json({ slug: guest.slug, channel, story: await (channel === 'facebook' ? facebookStory : instagramStory)(env, buildPost(guest)) }); }
     catch (e) { if (e instanceof ApiError) return json({ error: e.message }, 400); throw e; }
   }
   if (url.pathname === '/api/social/run') return json(await runDaily(env, now, true));

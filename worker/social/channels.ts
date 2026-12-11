@@ -17,7 +17,18 @@ async function facebook(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'facebook_page'); const page = await getToken(env.DB!, 'facebook_page_id');
   if (!token || !page) throw new ApiError('not set up (run setup)');
   const r = await api(`${GRAPH}/${page.value}/photos`, form({ url: post.image, caption: post.long, alt_text_custom: post.alt, access_token: token.value }));
-  return String(r.post_id ?? r.id);
+  const id = String(r.post_id ?? r.id);
+  // The page story. The feed post is already out, so a story failure is reported but does not fail the channel.
+  try { return `${id}, story ${await facebookStory(env, post)}`; } catch (e) { return `${id}, story FAILED: ${(e as Error).message}`; }
+}
+
+/** Publishes the guest's 9:16 picture as a Facebook page story: first as an unpublished photo, then as a story; returns the story's id. */
+export async function facebookStory(env: Env, post: Post): Promise<string> {
+  const token = await getToken(env.DB!, 'facebook_page'); const page = await getToken(env.DB!, 'facebook_page_id');
+  if (!token || !page) throw new ApiError('not set up (run setup)');
+  const photo = await api(`${GRAPH}/${page.value}/photos`, form({ url: post.story, published: 'false', access_token: token.value }));
+  const s = await api(`${GRAPH}/${page.value}/photo_stories`, form({ photo_id: String(photo.id), access_token: token.value }));
+  return String(s.post_id ?? s.id ?? 'ok');
 }
 
 async function instagram(env: Env, post: Post): Promise<string> {
