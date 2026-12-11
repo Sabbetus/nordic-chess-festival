@@ -103,6 +103,7 @@ test('live: posts to each channel, advances once a day, then pauses after the cy
   assert.equal(igMedia.length, 2); // the feed post, then the story
   assert.doesNotMatch(igMedia[0].body, /STORIES/);
   assert.match(igMedia[1].body, /media_type=STORIES/);
+  assert.match(igMedia[1].body, /social%2Fstories%2F/);
   assert.match(r.results![1].detail, /^ig_1, story ig_1$/);
   const th = calls.find((c) => c.url.endsWith('/threads'))!;
   assert.match(th.body, /topic_tag=Chess(&|$)/); // Threads' one topic tag goes in its own field
@@ -231,6 +232,6 @@ test('the story of one guest can be published on its own', async () => {
   const igMedia = calls.filter((c) => /\/456\/media$/.test(c.url));
   assert.equal(igMedia.length, 1);
   assert.match(igMedia[0].body, /media_type=STORIES/);
-  assert.match(igMedia[0].body, /nigel-short\.jpg/);
+  assert.match(igMedia[0].body, /social%2Fstories%2Fnigel-short\.jpg/); // the 9:16 picture, not the feed one
   assert.equal((await getState(env.DB!)).nextIndex, 0); // the cycle does not move
 });

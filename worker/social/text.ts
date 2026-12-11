@@ -17,6 +17,8 @@ export interface Post {
   name: string;
   /** Public address of the 1080×1350 picture. */
   image: string;
+  /** Public address of the 1080×1920 picture for Instagram stories. */
+  story: string;
   alt: string;
   /** Facebook and LinkedIn: no hashtags. */
   long: string;
@@ -81,6 +83,7 @@ export function buildPost(g: SocialGuest): Post {
     slug: g.slug,
     name: g.name,
     image: `${SITE}/social/guests/${g.slug}.jpg`,
+    story: `${SITE}/social/stories/${g.slug}.jpg`,
     alt: `${g.name}, a guest at the Nordic Chess Festival`,
     long, instagram, threads, x,
   };

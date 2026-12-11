@@ -55,4 +55,4 @@ If one channel fails, the others still post and the failure is listed in the `lo
 
 ## Re-making the pictures
 
-`node scripts/make-social-cards.mjs [slug]` (needs Playwright). Commit the changed files in `public/social/guests/`.
+`node scripts/make-social-cards.mjs [slug]` (needs Playwright). It makes two pictures per guest: the feed picture (1080×1350) in `public/social/guests/` and the Instagram story picture (1080×1920) in `public/social/stories/`. Commit the changed files in both folders.

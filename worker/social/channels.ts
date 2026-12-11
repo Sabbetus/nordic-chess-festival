@@ -39,7 +39,7 @@ async function instagram(env: Env, post: Post): Promise<string> {
 export async function instagramStory(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'facebook_page'); const ig = await getToken(env.DB!, 'instagram_id');
   if (!token || !ig) throw new ApiError('not set up (run setup)');
-  const sc = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.image, media_type: 'STORIES', access_token: token.value }));
+  const sc = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.story, media_type: 'STORIES', access_token: token.value }));
   for (let i = 0; i < timing.tries; i++) {
     const s = await api(`${GRAPH}/${sc.id}?${new URLSearchParams({ fields: 'status_code', access_token: token.value })}`);
     if (s.status_code === 'FINISHED') break;

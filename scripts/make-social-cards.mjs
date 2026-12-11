@@ -1,6 +1,8 @@
-// Makes the daily "meet our guest" pictures for social media (1080×1350, the 4:5 portrait shape that Instagram,
-// Facebook, Threads and LinkedIn all show well). One picture per guest, written to public/social/guests/<slug>.jpg so
-// that the site serves them at https://nordicchess.fi/social/guests/<slug>.jpg (Instagram needs a public URL).
+// Makes the daily "meet our guest" pictures for social media. Two pictures per guest:
+//   public/social/guests/<slug>.jpg   1080×1350, the 4:5 portrait shape that Instagram, Facebook, Threads, X and LinkedIn show well
+//   public/social/stories/<slug>.jpg  1080×1920, 9:16 for Instagram stories (the text stays clear of the top and bottom strips
+//                                     that the story screen covers with the account name and the reply bar)
+// The site serves them at https://nordicchess.fi/social/guests/<slug>.jpg and .../stories/<slug>.jpg (Instagram needs public URLs).
 //
 //   node scripts/make-social-cards.mjs            all guests
 //   node scripts/make-social-cards.mjs alba-de-lomas-busquets
@@ -16,8 +18,11 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const only = process.argv[2];
-const outDir = join(root, 'public/social/guests');
-mkdirSync(outDir, { recursive: true });
+const FORMATS = {
+  feed: { h: 1350, out: 'guests', top: 54, bottom: 56, shade: 'rgba(10,10,10,.72) 0,rgba(10,10,10,0) 17%,rgba(10,10,10,0) 40%,rgba(10,10,10,.88) 66%,#0a0a0a 100%' },
+  story: { h: 1920, out: 'stories', top: 260, bottom: 380, shade: 'rgba(10,10,10,.8) 0,rgba(10,10,10,.62) 15%,rgba(10,10,10,0) 28%,rgba(10,10,10,0) 48%,rgba(10,10,10,.88) 72%,#0a0a0a 100%' },
+};
+for (const f of Object.values(FORMATS)) mkdirSync(join(root, 'public/social', f.out), { recursive: true });
 
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'public/fonts', f)).toString('base64')}`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -28,13 +33,13 @@ const css = `
 @font-face{font-family:'DM Sans';font-weight:400;src:url(${font('dm-sans-v17-latin-regular.woff2')}) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:500;src:url(${font('dm-sans-v17-latin-500.woff2')}) format('woff2')}
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1080px;height:1350px;background:#0a0a0a;color:#f4f4f4;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden}
+body{width:1080px;height:var(--h);background:#0a0a0a;color:#f4f4f4;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden}
 .photo{position:absolute;inset:0;background-size:cover}
-.shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,10,.72) 0,rgba(10,10,10,0) 17%,rgba(10,10,10,0) 40%,rgba(10,10,10,.88) 66%,#0a0a0a 100%)}
-.top{position:absolute;left:64px;right:64px;top:54px;display:flex;justify-content:space-between;align-items:baseline}
+.shade{position:absolute;inset:0;background:linear-gradient(to bottom,var(--shade))}
+.top{position:absolute;left:64px;right:64px;top:var(--top);display:flex;justify-content:space-between;align-items:baseline}
 .brand{font-family:'Gilda Display',serif;font-size:38px}.brand b{font-weight:400;color:#7ec8e3}
 .date{font-weight:500;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:#f4f4f4}
-.bottom{position:absolute;left:64px;right:64px;bottom:56px}
+.bottom{position:absolute;left:64px;right:64px;bottom:var(--bottom)}
 .kicker{font-weight:500;font-size:28px;letter-spacing:.2em;text-transform:uppercase;color:#7ec8e3;margin-bottom:18px}
 .name{font-family:'Gilda Display',serif;font-size:92px;line-height:1.1;margin-bottom:22px;white-space:nowrap}
 .tagline{font-size:40px;line-height:1.3;color:#d6d6d6;max-width:880px}
@@ -44,7 +49,8 @@ body{width:1080px;height:1350px;background:#0a0a0a;color:#f4f4f4;font-family:'DM
 .where{font-size:30px;color:#bdbdbd;text-align:right;white-space:nowrap}
 `;
 
-const html = (g, photo) => `<!doctype html><meta charset=utf-8><style>${css}
+const html = (g, photo, f) => `<!doctype html><meta charset=utf-8><style>${css}
+:root{--h:${f.h}px;--top:${f.top}px;--bottom:${f.bottom}px;--shade:${f.shade}}
 .photo{background-image:url(${photo});background-position:${g.photoPosition ?? '50% 20%'}}</style>
 <div class=photo></div><div class=shade></div>
 <div class=top><div class=brand>Nordic <b>Chess</b> Festival</div><div class=date>12–20 June 2027</div></div>
@@ -59,21 +65,24 @@ const dir = join(root, 'src/content/guests');
 const guests = readdirSync(dir).filter((f) => f.endsWith('.yaml')).map((f) => ({ slug: f.replace(/\.yaml$/, ''), ...parse(readFileSync(join(dir, f), 'utf8')) }));
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 for (const g of guests) {
   if (only && g.slug !== only) continue;
   const file = join(root, 'src/assets/guests', `${g.slug}.jpg`);
   if (g.placeholder || !g.photo || !existsSync(file)) { console.log('skip (no photo):', g.slug); continue; }
   const photo = `data:image/jpeg;base64,${readFileSync(file).toString('base64')}`;
-  await page.setContent(html(g, photo));
-  await page.evaluate(() => document.fonts.ready);
-  // The name is always one line: shrink the type until it fits the picture's width.
-  await page.evaluate(() => {
-    const el = document.querySelector('.name'), max = 1080 - 128;
-    let size = 92;
-    while (el.scrollWidth > max && size > 40) el.style.fontSize = `${--size}px`;
-  });
-  await page.screenshot({ path: join(outDir, `${g.slug}.jpg`), type: 'jpeg', quality: 88 });
+  for (const f of Object.values(FORMATS)) {
+    await page.setViewportSize({ width: 1080, height: f.h });
+    await page.setContent(html(g, photo, f));
+    await page.evaluate(() => document.fonts.ready);
+    // The name is always one line: shrink the type until it fits the picture's width.
+    await page.evaluate(() => {
+      const el = document.querySelector('.name'), max = 1080 - 128;
+      let size = 92;
+      while (el.scrollWidth > max && size > 40) el.style.fontSize = `${--size}px`;
+    });
+    await page.screenshot({ path: join(root, 'public/social', f.out, `${g.slug}.jpg`), type: 'jpeg', quality: 88 });
+  }
   console.log('made:', g.slug);
 }
 await browser.close();
