@@ -30,7 +30,7 @@ If several pages are found, add a plain variable `FB_PAGE_ID` with the right pag
 
 ## 3. X
 
-Posting costs about $0.015 per post, $0.20 if the text has a link (our posts do). Credits are bought in advance. X apps created on or after 1 Dec 2026 cannot use OAuth 1.0a, so the Worker uses OAuth 2.0 (the festival's X account approves the app once; the Worker then renews its own access).
+Posting costs about $0.015 per post, $0.20 if the text has a link. The X text therefore has no link: it ends "Link in bio", and the profile and the pinned post carry the link. Credits are bought in advance. X apps created on or after 1 Dec 2026 cannot use OAuth 1.0a, so the Worker uses OAuth 2.0 (the festival's X account approves the app once; the Worker then renews its own access).
 
 1. [developer.x.com](https://developer.x.com/) → sign in with the festival's X account → create a project and app (pay-per-use plan, add credits; under API access select the plan(s)).
 2. App → **Settings → User authentication settings**: App permissions **Read and write**; Type of app **Web app, automated app or bot (Confidential client)**; Callback URL and website `https://nordicchess.fi`.

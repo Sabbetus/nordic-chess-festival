@@ -21,7 +21,8 @@ test('post texts respect each network\'s limit and link to the front page', () =
     assert.ok(xLength(p.x) <= X_LIMIT, `x ${xLength(p.x)}`);
     assert.match(p.long, /https:\/\/nordicchess\.fi\n/);
     assert.doesNotMatch(p.long, /\/guests/);
-    assert.match(p.x, /Find out more at https:\/\/nordicchess\.fi/);
+    assert.match(p.x, /Link in bio #chess #NordicChessFestival$/);
+    assert.doesNotMatch(p.x, /https?:\/\/|nordicchess\.fi/); // no link in the X text: links cost more
     assert.equal(p.image, `https://nordicchess.fi/social/guests/${g.slug}.jpg`);
   }
   assert.match(buildPost(GUESTS[0]).long, /Broke|broke Bobby Fischer/); // full bio on the long channels
