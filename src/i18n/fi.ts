@@ -272,7 +272,7 @@ const fi: Messages = {
       contact: 'Kysyttävää tai muutoksia rekisteröitymiseesi? Kirjoita osoitteeseen info@nordicchess.fi.',
       back: 'Takaisin etusivulle',
       followTitle: 'Seuraa meitä',
-      followText: 'Seuraa festivaalia somessa: uutiset ja ilmoitukset.',
+      followText: 'Saat uutiset ja päivitykset ensimmäisenä, kun seuraat meitä somessa.',
     },
   },
   players: {
@@ -412,7 +412,7 @@ const fi: Messages = {
     lead: 'Kysyttävää pääturnauksesta, rekisteröitymisestä tai yhteistyöstä? Autamme mielellämme.',
     emailTitle: 'Sähköposti',
     socialTitle: 'Löydät meidät somesta',
-    socialText: 'Seuraa festivaalia: uutiset, vierasilmoitukset ja päivitykset.',
+    socialText: 'Seuraa meitä somessa, niin saat uutiset ja päivitykset ensimmäisenä.',
     organiserTitle: 'Järjestäjä',
     organiserText: 'Nordic Chess Festival ry on Suomeen rekisteröity aatteellinen yhdistys.',
     businessId: 'Y-tunnus',
