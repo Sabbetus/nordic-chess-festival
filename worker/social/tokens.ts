@@ -81,3 +81,52 @@ export async function refreshThreads(env: Env, now: Date): Promise<string | null
     return 'Threads token renewed';
   } catch (e) { return `Threads token renewal failed: ${(e as Error).message}`; }
 }
+
+// ---- X (OAuth 2.0 with PKCE; apps made after 1 Dec 2026 cannot use OAuth 1.0a) ----
+export const X_TOKEN_URL = 'https://api.x.com/2/oauth2/token';
+const X_SCOPES = 'tweet.read tweet.write users.read media.write offline.access';
+const redirectUri = (env: Env) => env.X_REDIRECT_URI ?? 'https://nordicchess.fi';
+const b64url = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+function xBasic(env: Env): string {
+  if (!env.X_CLIENT_ID || !env.X_CLIENT_SECRET) throw new ApiError('X_CLIENT_ID and X_CLIENT_SECRET are not set');
+  return `Basic ${btoa(`${env.X_CLIENT_ID}:${env.X_CLIENT_SECRET}`)}`;
+}
+
+/** Step 1 of connecting X: returns the link the festival's X account must open and approve. Keeps the PKCE verifier for step 2. */
+export async function xAuthorize(env: Env, now: Date): Promise<{ url: string }> {
+  if (!env.X_CLIENT_ID) throw new ApiError('X_CLIENT_ID is not set');
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  await saveToken(env.DB!, 'x_pkce', verifier, inSeconds(now, 900), now);
+  const url = `https://x.com/i/oauth2/authorize?${qs({ response_type: 'code', client_id: env.X_CLIENT_ID, redirect_uri: redirectUri(env), scope: X_SCOPES, state: 'ncf', code_challenge: challenge, code_challenge_method: 'S256' })}`;
+  return { url };
+}
+
+async function xStore(env: Env, r: any, now: Date): Promise<void> {
+  if (!r.access_token) throw new ApiError('X gave no access token');
+  await saveToken(env.DB!, 'x_access', r.access_token, inSeconds(now, r.expires_in ?? 7200), now);
+  if (r.refresh_token) await saveToken(env.DB!, 'x_refresh', r.refresh_token, null, now); // X rotates it on every refresh
+}
+
+/** Step 2: exchanges the code (from the address bar after approving) for tokens. */
+export async function xConnect(env: Env, code: string, now: Date): Promise<{ connected: true; scopes: string }> {
+  const v = await getToken(env.DB!, 'x_pkce');
+  if (!v || (v.expiresAt && new Date(v.expiresAt) < now)) throw new ApiError('No pending approval (or it timed out): start again from /api/social/x/authorize');
+  const body = new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri(env), code_verifier: v.value, client_id: env.X_CLIENT_ID ?? '' });
+  const r = await api(X_TOKEN_URL, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: xBasic(env) }, body: body.toString() });
+  await xStore(env, r, now);
+  return { connected: true, scopes: String(r.scope ?? '') };
+}
+
+/** A valid access token for X; renews it (and stores the new refresh token) when fewer than 5 minutes are left. */
+export async function xAccessToken(env: Env, now: Date): Promise<string> {
+  const db = env.DB!;
+  const access = await getToken(db, 'x_access');
+  if (access && access.expiresAt && new Date(access.expiresAt).getTime() - now.getTime() > 300_000) return access.value;
+  const refresh = await getToken(db, 'x_refresh');
+  if (!refresh) throw new ApiError('X is not connected: run /api/social/x/authorize');
+  const r = await api(X_TOKEN_URL, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: xBasic(env) }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refresh.value, client_id: env.X_CLIENT_ID ?? '' }).toString() });
+  await xStore(env, r, now);
+  return r.access_token;
+}

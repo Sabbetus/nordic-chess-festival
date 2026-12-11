@@ -30,12 +30,14 @@ If several pages are found, add a plain variable `FB_PAGE_ID` with the right pag
 
 ## 3. X
 
-Posting costs about $0.015 per post, $0.20 if the text has a link (our posts do). Credits are bought in advance.
+Posting costs about $0.015 per post, $0.20 if the text has a link (our posts do). Credits are bought in advance. X apps created on or after 1 Dec 2026 cannot use OAuth 1.0a, so the Worker uses OAuth 2.0 (the festival's X account approves the app once; the Worker then renews its own access).
 
-1. [developer.x.com](https://developer.x.com/) → sign in with the festival's X account → create a project and app (pay-per-use plan, add credits).
-2. App → **Settings → User authentication settings**: set permissions to **Read and write**. Type of app: Web App / Automated App; the callback and website fields can be `https://nordicchess.fi`.
-3. App → **Keys and tokens**: **API Key and Secret** (Consumer Keys), and **Access Token and Secret** (generate; check that it says "Read and write").
-4. In Cloudflare add secrets `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_SECRET`. (They do not expire.)
+1. [developer.x.com](https://developer.x.com/) → sign in with the festival's X account → create a project and app (pay-per-use plan, add credits; under API access select the plan(s)).
+2. App → **Settings → User authentication settings**: App permissions **Read and write**; Type of app **Web app, automated app or bot (Confidential client)**; Callback URL and website `https://nordicchess.fi`.
+3. App → **Keys and tokens**: copy the **OAuth 2.0 Client ID and Client Secret** (the secret is shown once). The Consumer Key and Bearer Token are not used.
+4. In Cloudflare add secrets `X_CLIENT_ID` and `X_CLIENT_SECRET`.
+5. Ask Claude to start the approval (`POST /api/social/x/authorize`). Open the link it returns **while logged in as the festival's X account** and click Authorize. X sends the browser to `https://nordicchess.fi/?state=ncf&code=...`: copy the value after `code=` and give it to Claude within 15 minutes (`POST /api/social/x/connect` with `{"code": "..."}`).
+6. `GET /api/social` now shows X as configured. The refresh token is stored in the database and renewed on every post. If the account ever revokes the app, repeat step 5.
 
 ## 4. LinkedIn (after LinkedIn approves the Community Management API)
 

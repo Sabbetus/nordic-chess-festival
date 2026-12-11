@@ -1,10 +1,9 @@
 // Posting one picture with a text to each network. Each function returns the id of what was published.
 import type { Env } from '../types.ts';
-import { authHeader } from './oauth1.ts';
 import type { Post } from './text.ts';
 import { getToken } from './store.ts';
 import type { Channel } from './store.ts';
-import { ApiError, GRAPH, THREADS, api } from './tokens.ts';
+import { ApiError, GRAPH, THREADS, api, xAccessToken } from './tokens.ts';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Tests turn the waiting off. */
@@ -54,21 +53,19 @@ async function picture(post: Post): Promise<Blob> {
 }
 
 async function x(env: Env, post: Post): Promise<string> {
-  const { X_API_KEY: ck, X_API_SECRET: cs, X_ACCESS_TOKEN: at, X_ACCESS_SECRET: as } = env;
-  if (!ck || !cs || !at || !as) throw new ApiError('X keys are not set');
-  const keys = { consumerKey: ck, consumerSecret: cs, token: at, tokenSecret: as };
+  const bearer = `Bearer ${await xAccessToken(env, new Date())}`;
   const upload = 'https://api.x.com/2/media/upload';
   const body = new FormData();
   body.set('media', await picture(post), `${post.slug}.jpg`);
   body.set('media_category', 'tweet_image');
   body.set('media_type', 'image/jpeg');
-  const media = await api(upload, { method: 'POST', headers: { authorization: await authHeader('POST', upload, keys) }, body });
+  const media = await api(upload, { method: 'POST', headers: { authorization: bearer }, body });
   const mediaId = media.data?.id ?? media.media_id_string;
   if (!mediaId) throw new ApiError('X gave no media id');
   const tweets = 'https://api.x.com/2/tweets';
   const r = await api(tweets, {
     method: 'POST',
-    headers: { authorization: await authHeader('POST', tweets, keys), 'content-type': 'application/json' },
+    headers: { authorization: bearer, 'content-type': 'application/json' },
     body: JSON.stringify({ text: post.x, media: { media_ids: [String(mediaId)] } }),
   });
   return String(r.data?.id);
@@ -107,7 +104,7 @@ export async function configured(env: Env, channel: Channel): Promise<boolean> {
     case 'facebook': return (await has('facebook_page')) && (await has('facebook_page_id'));
     case 'instagram': return (await has('facebook_page')) && (await has('instagram_id'));
     case 'threads': return (await has('threads')) && (await has('threads_id'));
-    case 'x': return !!(env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET);
+    case 'x': return !!(env.X_CLIENT_ID && env.X_CLIENT_SECRET) && (await has('x_refresh'));
     case 'linkedin': return !!(env.LINKEDIN_ACCESS_TOKEN && env.LINKEDIN_ORG_ID);
   }
 }

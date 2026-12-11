@@ -1,10 +1,9 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { signature } from '../worker/social/oauth1.ts';
 import { buildPost, trimTo, xLength, THREADS_LIMIT, X_LIMIT, type SocialGuest } from '../worker/social/text.ts';
 import { helsinki, runDaily, status } from '../worker/social/run.ts';
-import { getState, setState, saveToken } from '../worker/social/store.ts';
-import { setupTokens } from '../worker/social/tokens.ts';
+import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
+import { setupTokens, xAuthorize, xConnect, xAccessToken } from '../worker/social/tokens.ts';
 import { timing } from '../worker/social/channels.ts';
 import type { Env } from '../worker/types.ts';
 import { makeDb } from './helpers/d1.ts';
@@ -14,15 +13,6 @@ const GUESTS: SocialGuest[] = [
   { slug: 'nigel-short', name: 'Nigel Short', tagline: 'World Championship challenger in 1993', bio: LONG_BIO },
   { slug: 'alba', name: 'Alba de Lomas Busquets', tagline: 'Catalan champion, WCM and chess content creator', bio: 'Short bio.' },
 ];
-
-test('OAuth 1.0a signature matches the worked example in X\'s documentation', async () => {
-  const sig = await signature('POST', 'https://api.twitter.com/1/statuses/update.json', {
-    include_entities: 'true', status: 'Hello Ladies + Gentlemen, a signed OAuth request!',
-    oauth_consumer_key: 'xvz1evFS4wEEPTGEFPHBog', oauth_nonce: 'kYjzVBB8Y0ZFabxSWbWovY3uYSQ2pTgmZeNu2VS4cg', oauth_signature_method: 'HMAC-SHA1',
-    oauth_timestamp: '1318622958', oauth_token: '370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb', oauth_version: '1.0',
-  }, 'kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw', 'LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE');
-  assert.equal(sig, 'tnnArxj06cWHq44gCs1OSKk/jLY=');
-});
 
 test('post texts respect each network\'s limit and link to the front page', () => {
   for (const g of GUESTS) {
@@ -151,4 +141,53 @@ test('the social API has its own key: the registration key does not open it, and
   assert.equal((await handleSocial(get('/api/social', social), e)).status, 200);
   assert.equal((await handleAdmin(get('/api/admin/registrations', social), e)).status, 401);
   assert.equal((await handleSocial(get('/api/social', social), { ...e, SOCIAL_TOKEN: 'short' } as Env)).status, 503);
+});
+
+test('X: approval link, code exchange, and token renewal that keeps the rotated refresh token', async () => {
+  env.X_CLIENT_ID = 'cid'; env.X_CLIENT_SECRET = 'csecret';
+  const t0 = new Date('2026-12-14T08:00:00Z');
+  const { url } = await xAuthorize(env, t0);
+  assert.match(url, /^https:\/\/x\.com\/i\/oauth2\/authorize\?/);
+  assert.match(url, /code_challenge_method=S256/);
+  assert.match(url, /media\.write/);
+  assert.match(url, /offline\.access/);
+  const seen: { body: string; auth: string }[] = [];
+  let n = 0;
+  globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
+    assert.equal(String(input), 'https://api.x.com/2/oauth2/token');
+    seen.push({ body: String(init?.body), auth: (init?.headers as Record<string, string>).authorization });
+    n++;
+    return Response.json({ access_token: `A${n}`, refresh_token: `R${n}`, expires_in: 7200, scope: 'tweet.write' });
+  }) as typeof fetch;
+  await xConnect(env, 'thecode', t0);
+  assert.match(seen[0].body, /grant_type=authorization_code/);
+  assert.match(seen[0].body, /code_verifier=/);
+  assert.equal(seen[0].auth, `Basic ${btoa('cid:csecret')}`);
+  assert.equal(await xAccessToken(env, new Date(t0.getTime() + 3600_000)), 'A1'); // still valid: no call
+  assert.equal(seen.length, 1);
+  assert.equal(await xAccessToken(env, new Date(t0.getTime() + 7000_000)), 'A2'); // expiring: renewed
+  assert.match(seen[1].body, /refresh_token=R1/);
+  assert.equal((await getToken(env.DB!, 'x_refresh'))?.value, 'R2'); // the new one is kept
+});
+
+test('X posts with the OAuth 2.0 bearer token: media upload, then the post', async () => {
+  env.X_CLIENT_ID = 'cid'; env.X_CLIENT_SECRET = 'csecret';
+  await saveToken(env.DB!, 'x_access', 'ACC', new Date(TEN.getTime() + 3600_000).toISOString(), TEN);
+  await saveToken(env.DB!, 'x_refresh', 'REF', null, TEN);
+  await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'x');
+  const xcalls: { url: string; auth: string }[] = [];
+  const inner = globalThis.fetch;
+  globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.startsWith('https://api.x.com/')) {
+      xcalls.push({ url, auth: (init?.headers as Record<string, string>).authorization });
+      return url.endsWith('/media/upload') ? Response.json({ data: { id: 'm1' } }) : Response.json({ data: { id: 't1' } });
+    }
+    if (url.includes('/social/guests/')) return new Response(new Uint8Array([1, 2, 3]));
+    return inner(input, init);
+  }) as typeof fetch;
+  const r = await runDaily(env, TEN);
+  assert.equal(r.results?.[0].status, 'ok', JSON.stringify(r));
+  assert.deepEqual(xcalls.map((c) => c.url), ['https://api.x.com/2/media/upload', 'https://api.x.com/2/tweets']);
+  assert.ok(xcalls.every((c) => c.auth === 'Bearer ACC'));
 });

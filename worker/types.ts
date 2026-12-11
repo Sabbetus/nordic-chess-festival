@@ -41,10 +41,11 @@ export interface Env {
   FB_PAGE_ID?: string;
   THREADS_APP_SECRET?: string;
   THREADS_TOKEN?: string;
-  X_API_KEY?: string;
-  X_API_SECRET?: string;
-  X_ACCESS_TOKEN?: string;
-  X_ACCESS_SECRET?: string;
+  /** X OAuth 2.0 (confidential client). Connected once through /api/social/x/authorize and /connect. */
+  X_CLIENT_ID?: string;
+  X_CLIENT_SECRET?: string;
+  /** Optional; must match the callback URL registered in the X app. Default https://nordicchess.fi */
+  X_REDIRECT_URI?: string;
   LINKEDIN_ACCESS_TOKEN?: string;
   LINKEDIN_ORG_ID?: string;
   LINKEDIN_VERSION?: string;

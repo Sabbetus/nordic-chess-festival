@@ -8,7 +8,7 @@ import { isBlockedFederation } from '../src/data/federations.ts';
 import { fideListInfo, lookupFide } from './fide.ts';
 import type { Env } from './types.ts';
 import { CHANNELS, setState } from './social/store.ts';
-import { setupTokens } from './social/tokens.ts';
+import { ApiError, setupTokens, xAuthorize, xConnect } from './social/tokens.ts';
 import { runDaily, status as socialStatus } from './social/run.ts';
 
 export const json = (data: unknown, status = 200) =>
@@ -235,6 +235,17 @@ export async function handleSocial(request: Request, env: Env): Promise<Response
   if (request.method === 'GET' && url.pathname === '/api/social') return json(await socialStatus(env, now));
   if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
   if (url.pathname === '/api/social/setup') return json(await setupTokens(env, now));
+  if (url.pathname === '/api/social/x/authorize' || url.pathname === '/api/social/x/connect') {
+    try {
+      if (url.pathname.endsWith('/authorize')) return json(await xAuthorize(env, now));
+      const b = (await request.json().catch(() => null)) as { code?: string } | null;
+      if (!b?.code || typeof b.code !== 'string') return json({ error: 'bad_request' }, 400);
+      return json(await xConnect(env, b.code, now));
+    } catch (e) {
+      if (e instanceof ApiError) return json({ error: e.message }, 400);
+      throw e;
+    }
+  }
   if (url.pathname === '/api/social/run') return json(await runDaily(env, now, true));
   if (url.pathname === '/api/social/settings') {
     const body = (await request.json().catch(() => null)) as { mode?: string; channels?: string[]; nextIndex?: number } | null;
