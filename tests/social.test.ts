@@ -140,3 +140,15 @@ test('setup exchanges the pasted tokens and stores the page, Instagram and Threa
   const row = env.DB as unknown as { raw: { prepare(s: string): { all(): { name: string }[] } } };
   assert.deepEqual(row.raw.prepare('SELECT name FROM social_tokens ORDER BY name').all().map((x) => x.name), ['facebook_page', 'facebook_page_id', 'instagram_id', 'threads', 'threads_id']);
 });
+
+test('the social API has its own key: the registration key does not open it, and it does not open registrations', async () => {
+  const { handleAdmin, handleSocial } = await import('../worker/handlers.ts');
+  const social = 'social-token-with-at-least-32-characters-x';
+  const admin = 'organiser-token-with-at-least-32-characters';
+  const e = { ...env, SOCIAL_TOKEN: social, ADMIN_TOKEN: admin } as Env;
+  const get = (path: string, token: string) => new Request(`https://nordicchess.fi${path}`, { headers: { authorization: `Bearer ${token}` } });
+  assert.equal((await handleSocial(get('/api/social', admin), e)).status, 401);
+  assert.equal((await handleSocial(get('/api/social', social), e)).status, 200);
+  assert.equal((await handleAdmin(get('/api/admin/registrations', social), e)).status, 401);
+  assert.equal((await handleSocial(get('/api/social', social), { ...e, SOCIAL_TOKEN: 'short' } as Env)).status, 503);
+});

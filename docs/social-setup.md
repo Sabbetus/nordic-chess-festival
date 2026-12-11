@@ -1,6 +1,6 @@
 # Daily social media posts: setup
 
-Every day at 10:00 Finnish time the Worker introduces the next guest on Facebook, Instagram, Threads, X and LinkedIn: one picture (`public/social/guests/<slug>.jpg`) and a text. It goes through the guests once and then pauses until an organiser restarts it. There is no page for it: the controls are the Worker's admin API (`GET /api/admin/social`, `POST /api/admin/social/setup`, `/run` and `/settings`, with the organiser Bearer token), which the Claude session calls on request.
+Every day at 10:00 Finnish time the Worker introduces the next guest on Facebook, Instagram, Threads, X and LinkedIn: one picture (`public/social/guests/<slug>.jpg`) and a text. It goes through the guests once and then pauses until an organiser restarts it. There is no page for it: the controls are the Worker's admin API (`GET /api/social`, `POST /api/social/setup`, `/run` and `/settings`, with its own Bearer key, the secret `SOCIAL_TOKEN` (at least 32 random characters; separate from the registration key `ADMIN_TOKEN`, which cannot post and which this key cannot use)), which the Claude session calls on request.
 
 Nothing secret is in the repository. Keys live only in the Cloudflare dashboard (Worker → Settings → Variables and Secrets, type **Secret**).
 
@@ -15,7 +15,7 @@ Needs: the Meta developer app with the Pages and Instagram use cases (permission
 1. App dashboard → **App settings → Basic**: copy the **App ID** and **App secret** (Show).
 2. [Graph API Explorer](https://developers.facebook.com/tools/explorer/): pick the app, **Get User Access Token**, tick the five permissions, approve, and select the festival page and its Instagram account when asked. Copy the token it shows.
 3. In Cloudflare add these secrets: `META_APP_ID`, `META_APP_SECRET`, `FB_USER_TOKEN` (the token from step 2; it lasts about an hour, so do step 4 soon after).
-4. Ask Claude to run the setup (`POST /api/admin/social/setup`). The Worker exchanges the token for a long-lived one, finds the page, the Instagram account and the page token and stores them in the database. The result shows the page and Instagram it found and when the page token expires ("never" is expected).
+4. Ask Claude to run the setup (`POST /api/social/setup`). The Worker exchanges the token for a long-lived one, finds the page, the Instagram account and the page token and stores them in the database. The result shows the page and Instagram it found and when the page token expires ("never" is expected).
 5. Delete the secret `FB_USER_TOKEN` in Cloudflare (it is not needed again).
 
 If several pages are found, add a plain variable `FB_PAGE_ID` with the right page's id and repeat from step 2.
@@ -44,12 +44,12 @@ Needs a 3-legged OAuth access token for a page admin, with the permission `w_org
 ## 5. Going live
 
 1. Push; the pictures and `/social/guests.json` go live with the site.
-2. Set the mode to **dry** and enable the channels (`POST /api/admin/social/settings`). `GET /api/admin/social` shows the picture and each channel's text for the next post.
-3. Run one post (`POST /api/admin/social/run`) in mode **live** with only **one** channel enabled (Facebook first), and check the post. Then add the other channels one at a time.
+2. Set the mode to **dry** and enable the channels (`POST /api/social/settings`). `GET /api/social` shows the picture and each channel's text for the next post.
+3. Run one post (`POST /api/social/run`) in mode **live** with only **one** channel enabled (Facebook first), and check the post. Then add the other channels one at a time.
 4. Set the mode to **live** with all channels enabled. From then on it posts every day at 10:00 Finnish time. After the last guest it stops by itself ("cycle complete").
 5. To run the cycle again later: set `nextIndex` back to 0 in the settings.
 
-If one channel fails, the others still post and the failure is listed in the `log` of `GET /api/admin/social` with the network's message. A failed channel is not retried that day (a retry could double-post elsewhere); use `/run` after fixing it only if you first move the cycle back one guest.
+If one channel fails, the others still post and the failure is listed in the `log` of `GET /api/social` with the network's message. A failed channel is not retried that day (a retry could double-post elsewhere); use `/run` after fixing it only if you first move the cycle back one guest.
 
 ## Re-making the pictures
 

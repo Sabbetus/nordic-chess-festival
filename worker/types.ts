@@ -32,7 +32,8 @@ export interface Env {
   TURNSTILE_API_BASE?: string;
   /** Only for tests and local development (a fake Stripe server). */
   STRIPE_API_BASE?: string;
-  /** Social media posting (docs/social-setup.md). Secrets, except the page id. */
+  /** Social media posting (docs/social-setup.md). Secrets, except the page id. SOCIAL_TOKEN: at least 32 random characters, protects /api/social/*. */
+  SOCIAL_TOKEN?: string;
   META_APP_ID?: string;
   META_APP_SECRET?: string;
   /** Short-lived, used once by setup; delete it afterwards. */

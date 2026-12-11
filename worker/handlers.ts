@@ -218,19 +218,25 @@ export async function handleAdmin(request: Request, env: Env): Promise<Response>
     const name = typeof body.name === 'string' ? body.name.trim().replace(/\s+/g, ' ').slice(0, 100) : '';
     return (await updateReview(env.DB, id, String(body.review_status), note, name.length >= 2 ? name : null)) ? json({ ok: true }) : json({ error: 'not_found' }, 404);
   }
-  if (url.pathname.startsWith('/api/admin/social')) return handleSocial(request, env, url);
   return json({ error: 'not_found' }, 404);
 }
 
-/** /api/admin/social…: settings, setup and "post now" for the daily social media posts. */
-async function handleSocial(request: Request, env: Env, url: URL): Promise<Response> {
-  const db = env.DB!;
+/**
+ * /api/social…: settings, setup and "post now" for the daily social media posts. It has its own key (SOCIAL_TOKEN), separate from the
+ * registration key: it cannot read registrations, and the registration key cannot post.
+ */
+export async function handleSocial(request: Request, env: Env): Promise<Response> {
+  if (!env.DB || !env.SOCIAL_TOKEN || env.SOCIAL_TOKEN.length < 32) return json({ error: 'unavailable' }, 503);
+  const match = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '');
+  if (!match || !safeEqual(match[1], env.SOCIAL_TOKEN)) return json({ error: 'unauthorised' }, 401);
+  const url = new URL(request.url);
+  const db = env.DB;
   const now = new Date();
-  if (request.method === 'GET' && url.pathname === '/api/admin/social') return json(await socialStatus(env, now));
+  if (request.method === 'GET' && url.pathname === '/api/social') return json(await socialStatus(env, now));
   if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
-  if (url.pathname === '/api/admin/social/setup') return json(await setupTokens(env, now));
-  if (url.pathname === '/api/admin/social/run') return json(await runDaily(env, now, true));
-  if (url.pathname === '/api/admin/social/settings') {
+  if (url.pathname === '/api/social/setup') return json(await setupTokens(env, now));
+  if (url.pathname === '/api/social/run') return json(await runDaily(env, now, true));
+  if (url.pathname === '/api/social/settings') {
     const body = (await request.json().catch(() => null)) as { mode?: string; channels?: string[]; nextIndex?: number } | null;
     if (!body) return json({ error: 'bad_request' }, 400);
     if (body.mode !== undefined) {
