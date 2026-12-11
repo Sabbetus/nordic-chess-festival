@@ -59,7 +59,7 @@ export async function runDaily(env: Env, now: Date, force = false): Promise<RunR
   return { slug: post.slug, results, note: note ?? undefined };
 }
 
-export const textFor = (channel: Channel, post: Post) => (channel === 'x' ? post.x : channel === 'threads' ? post.threads : post.long);
+export const textFor = (channel: Channel, post: Post) => (channel === 'x' ? post.x : channel === 'threads' ? post.threads : channel === 'instagram' ? post.instagram : post.long);
 
 /** What the admin page shows: settings, what is set up, the next post as each channel would get it, and the recent attempts. */
 export async function status(env: Env, now: Date) {

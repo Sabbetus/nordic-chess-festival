@@ -1,7 +1,7 @@
 // The words of the daily "meet our guest" posts. Pure functions, so the limits of each network can be tested.
 
 export const SITE = 'https://nordicchess.fi';
-const EVENT = 'Nordic Chess Festival · Kangasala, Finland · 12–20 June 2027';
+const EVENT = 'Join us in Kangasala in June!';
 const HASHTAGS = '#chess #NordicChessFestival';
 
 export interface SocialGuest {
@@ -18,8 +18,10 @@ export interface Post {
   /** Public address of the 1080×1350 picture. */
   image: string;
   alt: string;
-  /** Facebook, Instagram, LinkedIn. */
+  /** Facebook and LinkedIn: no hashtags. */
   long: string;
+  /** Instagram: the long text with hashtags (the one network here where they are common). */
+  instagram: string;
   /** Threads: at most 500 characters. */
   threads: string;
   /** X: at most 280 characters, a link counting as 23. */
@@ -50,8 +52,9 @@ export function xLength(text: string): number {
 
 export function buildPost(g: SocialGuest): Post {
   const head = `Meet our guest: ${g.name}\n\n${sentence(g.tagline)}\n\n`;
-  const tail = `\n\n${EVENT}\n${SITE}\n\n${HASHTAGS}`;
+  const tail = `\n\n${EVENT}\n\n${SITE}`;
   const long = `${head}${g.bio}${tail}`;
+  const instagram = `${long}\n\n${HASHTAGS}`;
 
   const threadsRoom = THREADS_LIMIT - head.length - tail.length;
   const threads = threadsRoom >= 80 ? `${head}${trimTo(g.bio, threadsRoom)}${tail}` : `${head.trimEnd()}${tail}`.slice(0, THREADS_LIMIT);
@@ -66,6 +69,6 @@ export function buildPost(g: SocialGuest): Post {
     name: g.name,
     image: `${SITE}/social/guests/${g.slug}.jpg`,
     alt: `${g.name}, a guest at the Nordic Chess Festival`,
-    long, threads, x,
+    long, instagram, threads, x,
   };
 }

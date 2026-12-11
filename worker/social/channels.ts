@@ -21,7 +21,7 @@ async function facebook(env: Env, post: Post): Promise<string> {
 async function instagram(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'facebook_page'); const ig = await getToken(env.DB!, 'instagram_id');
   if (!token || !ig) throw new ApiError('not set up (run setup)');
-  const c = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.image, caption: post.long, alt_text: post.alt, access_token: token.value }));
+  const c = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.image, caption: post.instagram, alt_text: post.alt, access_token: token.value }));
   for (let i = 0; i < timing.tries; i++) {
     const s = await api(`${GRAPH}/${c.id}?${new URLSearchParams({ fields: 'status_code', access_token: token.value })}`);
     if (s.status_code === 'FINISHED') break;

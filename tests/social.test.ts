@@ -19,14 +19,19 @@ test('post texts respect each network\'s limit and link to the front page', () =
     const p = buildPost(g);
     assert.ok(p.threads.length <= THREADS_LIMIT, `threads ${p.threads.length}`);
     assert.ok(xLength(p.x) <= X_LIMIT, `x ${xLength(p.x)}`);
-    assert.match(p.long, /https:\/\/nordicchess\.fi\n/);
+    assert.match(p.long, /Join us in Kangasala in June!\n\nhttps:\/\/nordicchess\.fi$/);
+    assert.doesNotMatch(p.long + p.threads, /#/);
+    assert.match(p.instagram, /\n\n#chess #NordicChessFestival$/);
     assert.doesNotMatch(p.long, /\/guests/);
     assert.match(p.x, /Link in bio #chess #NordicChessFestival$/);
     assert.doesNotMatch(p.x, /https?:\/\/|nordicchess\.fi/); // no link in the X text: links cost more
     assert.equal(p.image, `https://nordicchess.fi/social/guests/${g.slug}.jpg`);
   }
   assert.match(buildPost(GUESTS[0]).long, /Broke|broke Bobby Fischer/); // full bio on the long channels
-  assert.doesNotMatch(buildPost(GUESTS[0]).threads, /broke Bobby Fischer/); // trimmed for Threads
+  const huge = buildPost({ ...GUESTS[0], bio: `${LONG_BIO} ${LONG_BIO} Final sentence.` });
+  assert.doesNotMatch(huge.threads, /Final sentence/); // a bio that does not fit is trimmed for Threads
+  assert.ok(huge.threads.length <= THREADS_LIMIT);
+  assert.match(huge.long, /Final sentence/);
   assert.equal(trimTo('First. Second. Third.', 15), 'First. Second.');
 });
 
