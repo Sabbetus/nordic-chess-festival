@@ -20,7 +20,7 @@ export interface Post {
   alt: string;
   /** Facebook and LinkedIn: no hashtags. */
   long: string;
-  /** Instagram: the long text with hashtags (the one network here where they are common). */
+  /** Instagram: "Link in bio" instead of the URL (not clickable in captions), and hashtags (common there). */
   instagram: string;
   /** Threads: at most 500 characters. */
   threads: string;
@@ -54,7 +54,7 @@ export function buildPost(g: SocialGuest): Post {
   const head = `Meet our guest: ${g.name}\n\n${sentence(g.tagline)}\n\n`;
   const tail = `\n\n${EVENT}\n\n${SITE}`;
   const long = `${head}${g.bio}${tail}`;
-  const instagram = `${long}\n\n${HASHTAGS}`;
+  const instagram = `${head}${g.bio}\n\n${EVENT}\n\nLink in bio\n\n${HASHTAGS}`; // links in captions are not clickable
 
   const threadsRoom = THREADS_LIMIT - head.length - tail.length;
   const threads = threadsRoom >= 80 ? `${head}${trimTo(g.bio, threadsRoom)}${tail}` : `${head.trimEnd()}${tail}`.slice(0, THREADS_LIMIT);

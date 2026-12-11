@@ -21,7 +21,8 @@ test('post texts respect each network\'s limit and link to the front page', () =
     assert.ok(xLength(p.x) <= X_LIMIT, `x ${xLength(p.x)}`);
     assert.match(p.long, /Join us in Kangasala in June!\n\nhttps:\/\/nordicchess\.fi$/);
     assert.doesNotMatch(p.long + p.threads, /#/);
-    assert.match(p.instagram, /\n\n#chess #NordicChessFestival$/);
+    assert.match(p.instagram, /Join us in Kangasala in June!\n\nLink in bio\n\n#chess #NordicChessFestival$/);
+    assert.doesNotMatch(p.instagram, /https?:\/\//);
     assert.doesNotMatch(p.long, /\/guests/);
     assert.match(p.x, /Link in bio #chess #NordicChessFestival$/);
     assert.doesNotMatch(p.x, /https?:\/\/|nordicchess\.fi/); // no link in the X text: links cost more
