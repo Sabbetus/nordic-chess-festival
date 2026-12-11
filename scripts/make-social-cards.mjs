@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
 const only = process.argv[2];
 const FORMATS = {
   feed: { h: 1350, out: 'guests', top: 54, bottom: 56, shade: 'rgba(10,10,10,.72) 0,rgba(10,10,10,0) 17%,rgba(10,10,10,0) 40%,rgba(10,10,10,.88) 66%,#0a0a0a 100%' },
-  story: { h: 1920, out: 'stories', top: 260, bottom: 380, shade: 'rgba(10,10,10,.8) 0,rgba(10,10,10,.62) 15%,rgba(10,10,10,0) 28%,rgba(10,10,10,0) 34%,rgba(10,10,10,.9) 56%,#0a0a0a 72%', story: true },
+  story: { h: 1920, out: 'stories', top: 260, bottom: 280, shade: 'rgba(10,10,10,.8) 0,rgba(10,10,10,.62) 15%,rgba(10,10,10,0) 28%,rgba(10,10,10,0) 41%,rgba(10,10,10,.9) 62%,#0a0a0a 78%', story: true },
 };
 for (const f of Object.values(FORMATS)) mkdirSync(join(root, 'public/social', f.out), { recursive: true });
 
