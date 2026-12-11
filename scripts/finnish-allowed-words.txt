@@ -161,3 +161,6 @@ chess-resultsissa
 KvM-arvonimelle
 lead
 developerina
+argentonasta
+lomas
+de

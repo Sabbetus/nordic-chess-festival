@@ -1,0 +1,35 @@
+name: Alba de Lomas Busquets
+kind: creator
+title: WCM
+federation: ESP
+fideId: 24585289
+rating:
+  value: 2033
+  month: '2026-12'
+photo: ../../assets/guests/alba-de-lomas-busquets.jpg
+photoAlt:
+  en: Alba de Lomas smiling at the camera while moving a white king on the board
+  fi: Alba de Lomas hymyilee kameralle siirtäessään valkoista kuningasta laudalla
+photoCredit: "Courtesy of Alba de Lomas"
+photoPosition: "50% 20%"
+socialCropY: 0.05
+order: 11
+tagline:
+  en: Catalan champion, WCM and chess content creator
+  fi: Katalonian mestari, NCM ja shakin sisällöntuottaja
+bio:
+  en: |
+    Alba de Lomas is a Woman Candidate Master from Argentona, near Barcelona, and the absolute chess champion of Catalonia. She learned the game at 12, when her father taught it to her and her brothers, and won the first tournament she entered.
+
+    Alongside playing and coaching children at her club in Barcelona, Alba streams on Twitch and shares chess on YouTube and Instagram. She wants anyone who knows just the basic rules to be able to follow her games, and she hopes to inspire more girls to take up the game.
+  fi: |
+    Alba de Lomas on naisten ehdokasmestari Argentonasta Barcelonan läheltä ja Katalonian absoluuttinen shakkimestari. Hän oppi pelin 12-vuotiaana, kun isä opetti sen hänelle ja hänen veljilleen, ja voitti heti ensimmäisen turnauksensa.
+
+    Pelaamisen ja seuransa lasten valmentamisen ohella Alba lähettää pelejään suorana Twitchissä ja jakaa shakkia YouTubessa ja Instagramissa. Hän haluaa, että kuka tahansa perussäännöt osaava pystyy seuraamaan hänen pelejään, ja toivoo innostavansa yhä useamman tytön shakin pariin.
+links:
+  - label: YouTube
+    url: https://www.youtube.com/@AlbaDeLomas
+  - label: Twitch
+    url: https://www.twitch.tv/albadelomas
+  - label: Instagram
+    url: https://www.instagram.com/albadelomass
