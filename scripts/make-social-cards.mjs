@@ -20,11 +20,23 @@ const { chromium } = require('playwright');
 const only = process.argv[2];
 const FORMATS = {
   feed: { h: 1350, out: 'guests', top: 54, bottom: 56, shade: 'rgba(10,10,10,.72) 0,rgba(10,10,10,0) 17%,rgba(10,10,10,0) 40%,rgba(10,10,10,.88) 66%,#0a0a0a 100%' },
-  story: { h: 1920, out: 'stories', top: 260, bottom: 380, shade: 'rgba(10,10,10,.8) 0,rgba(10,10,10,.62) 15%,rgba(10,10,10,0) 28%,rgba(10,10,10,0) 48%,rgba(10,10,10,.88) 72%,#0a0a0a 100%' },
+  story: { h: 1920, out: 'stories', top: 260, bottom: 380, shade: 'rgba(10,10,10,.8) 0,rgba(10,10,10,.62) 15%,rgba(10,10,10,0) 28%,rgba(10,10,10,0) 34%,rgba(10,10,10,.9) 56%,#0a0a0a 72%', story: true },
 };
 for (const f of Object.values(FORMATS)) mkdirSync(join(root, 'public/social', f.out), { recursive: true });
 
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'public/fonts', f)).toString('base64')}`;
+/** The first paragraph of the English bio, cut at a full sentence or a comma that fits (same rule as the X text in worker/social/text.ts). */
+function excerpt(g, max = 250) {
+  const text = String(g.bio?.en ?? '').trim().split(/\n\s*\n/)[0].trim();
+  if (text.length <= max) return text;
+  const head = text.slice(0, max);
+  const stop = Math.max(head.lastIndexOf('. '), head.lastIndexOf('! '), head.lastIndexOf('? '));
+  const comma = head.lastIndexOf(', ');
+  const bySentence = stop > 0 ? head.slice(0, stop + 1) : '';
+  const byComma = comma > 0 ? `${head.slice(0, comma)}.` : '';
+  const best = byComma.length > bySentence.length ? byComma : bySentence;
+  return best.length >= 40 ? best : '';
+}
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const css = `
@@ -43,6 +55,7 @@ body{width:1080px;height:var(--h);background:#0a0a0a;color:#f4f4f4;font-family:'
 .kicker{font-weight:500;font-size:28px;letter-spacing:.2em;text-transform:uppercase;color:#7ec8e3;margin-bottom:18px}
 .name{font-family:'Gilda Display',serif;font-size:92px;line-height:1.1;margin-bottom:22px;white-space:nowrap}
 .tagline{font-size:40px;line-height:1.3;color:#d6d6d6;max-width:880px}
+.about{font-size:35px;line-height:1.38;color:#c9c9c9;margin-top:26px}
 .rule{height:2px;background:rgba(126,200,227,.5);margin:44px 0 30px}
 .foot{display:flex;justify-content:space-between;align-items:baseline}
 .url{font-weight:500;font-size:50px;color:#7ec8e3}
@@ -55,8 +68,10 @@ const html = (g, photo, f) => `<!doctype html><meta charset=utf-8><style>${css}
 <div class=photo></div><div class=shade></div>
 <div class=top><div class=brand>Nordic <b>Chess</b> Festival</div><div class=date>12–20 June 2027</div></div>
 <div class=bottom>
+${f.story ? '<div class=kicker>Meet our guest</div>' : ''}
 <div class=name>${esc(g.name)}</div>
 <div class=tagline>${esc(g.tagline.en)}</div>
+${f.story && excerpt(g) ? `<div class=about>${esc(excerpt(g))}</div>` : ''}
 <div class=rule></div>
 <div class=foot><div class=url>nordicchess.fi</div><div class=where>Kangasala, Finland</div></div>
 </div>`;
