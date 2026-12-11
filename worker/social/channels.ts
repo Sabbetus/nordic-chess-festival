@@ -1,0 +1,113 @@
+// Posting one picture with a text to each network. Each function returns the id of what was published.
+import type { Env } from '../types.ts';
+import { authHeader } from './oauth1.ts';
+import type { Post } from './text.ts';
+import { getToken } from './store.ts';
+import type { Channel } from './store.ts';
+import { ApiError, GRAPH, THREADS, api } from './tokens.ts';
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Tests turn the waiting off. */
+export const timing = { poll: 3000, tries: 20 };
+
+const form = (o: Record<string, string>) => ({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
+
+async function facebook(env: Env, post: Post): Promise<string> {
+  const token = await getToken(env.DB!, 'facebook_page'); const page = await getToken(env.DB!, 'facebook_page_id');
+  if (!token || !page) throw new ApiError('not set up (run setup)');
+  const r = await api(`${GRAPH}/${page.value}/photos`, form({ url: post.image, caption: post.long, alt_text_custom: post.alt, access_token: token.value }));
+  return String(r.post_id ?? r.id);
+}
+
+async function instagram(env: Env, post: Post): Promise<string> {
+  const token = await getToken(env.DB!, 'facebook_page'); const ig = await getToken(env.DB!, 'instagram_id');
+  if (!token || !ig) throw new ApiError('not set up (run setup)');
+  const c = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.image, caption: post.long, alt_text: post.alt, access_token: token.value }));
+  for (let i = 0; i < timing.tries; i++) {
+    const s = await api(`${GRAPH}/${c.id}?${new URLSearchParams({ fields: 'status_code', access_token: token.value })}`);
+    if (s.status_code === 'FINISHED') break;
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new ApiError(`Instagram could not process the picture (${s.status_code})`);
+    await sleep(timing.poll);
+  }
+  const r = await api(`${GRAPH}/${ig.value}/media_publish`, form({ creation_id: c.id, access_token: token.value }));
+  return String(r.id);
+}
+
+async function threads(env: Env, post: Post): Promise<string> {
+  const token = await getToken(env.DB!, 'threads'); const user = await getToken(env.DB!, 'threads_id');
+  if (!token || !user) throw new ApiError('not set up (run setup)');
+  const c = await api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'IMAGE', image_url: post.image, text: post.threads, alt_text: post.alt, access_token: token.value }));
+  for (let i = 0; i < timing.tries; i++) {
+    const s = await api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`);
+    if (s.status === 'FINISHED') break;
+    if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new ApiError(`Threads could not process the post (${s.status}${s.error_message ? `: ${s.error_message}` : ''})`);
+    await sleep(timing.poll);
+  }
+  const r = await api(`${THREADS}/v1.0/${user.value}/threads_publish`, form({ creation_id: c.id, access_token: token.value }));
+  return String(r.id);
+}
+
+async function picture(post: Post): Promise<Blob> {
+  const res = await fetch(post.image);
+  if (!res.ok) throw new ApiError(`picture not found (${res.status}): ${post.image}`);
+  return new Blob([await res.arrayBuffer()], { type: 'image/jpeg' });
+}
+
+async function x(env: Env, post: Post): Promise<string> {
+  const { X_API_KEY: ck, X_API_SECRET: cs, X_ACCESS_TOKEN: at, X_ACCESS_SECRET: as } = env;
+  if (!ck || !cs || !at || !as) throw new ApiError('X keys are not set');
+  const keys = { consumerKey: ck, consumerSecret: cs, token: at, tokenSecret: as };
+  const upload = 'https://api.x.com/2/media/upload';
+  const body = new FormData();
+  body.set('media', await picture(post), `${post.slug}.jpg`);
+  body.set('media_category', 'tweet_image');
+  body.set('media_type', 'image/jpeg');
+  const media = await api(upload, { method: 'POST', headers: { authorization: await authHeader('POST', upload, keys) }, body });
+  const mediaId = media.data?.id ?? media.media_id_string;
+  if (!mediaId) throw new ApiError('X gave no media id');
+  const tweets = 'https://api.x.com/2/tweets';
+  const r = await api(tweets, {
+    method: 'POST',
+    headers: { authorization: await authHeader('POST', tweets, keys), 'content-type': 'application/json' },
+    body: JSON.stringify({ text: post.x, media: { media_ids: [String(mediaId)] } }),
+  });
+  return String(r.data?.id);
+}
+
+/** LinkedIn's "little text" format treats these characters as markup. */
+const linkedinText = (s: string) => s.replace(/[\\|{}@[\]()<>*_~]/g, (c) => `\\${c}`);
+
+async function linkedin(env: Env, post: Post): Promise<string> {
+  const token = env.LINKEDIN_ACCESS_TOKEN; const org = env.LINKEDIN_ORG_ID;
+  if (!token || !org) throw new ApiError('LinkedIn is not set up');
+  const headers = { authorization: `Bearer ${token}`, 'linkedin-version': env.LINKEDIN_VERSION ?? '202606', 'x-restli-protocol-version': '2.0.0' };
+  const owner = `urn:li:organization:${org}`;
+  const init = await api('https://api.linkedin.com/rest/images?action=initializeUpload', { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ initializeUploadRequest: { owner } }) });
+  const put = await fetch(init.value.uploadUrl, { method: 'PUT', headers: { authorization: `Bearer ${token}`, 'content-type': 'image/jpeg' }, body: await picture(post) });
+  if (!put.ok) throw new ApiError(`LinkedIn picture upload failed (${put.status})`);
+  const res = await fetch('https://api.linkedin.com/rest/posts', {
+    method: 'POST', headers: { ...headers, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      author: owner, commentary: linkedinText(post.long), visibility: 'PUBLIC',
+      distribution: { feedDistribution: 'MAIN_FEED', targetEntities: [], thirdPartyDistributionChannels: [] },
+      content: { media: { title: post.name, altText: post.alt, id: init.value.image } },
+      lifecycleState: 'PUBLISHED', isReshareDisabledByAuthor: false,
+    }),
+  });
+  if (!res.ok) throw new ApiError(`LinkedIn ${res.status} ${(await res.text()).slice(0, 300)}`);
+  return res.headers.get('x-restli-id') ?? 'ok';
+}
+
+export const PUBLISH: Record<Channel, (env: Env, post: Post) => Promise<string>> = { facebook, instagram, threads, x, linkedin };
+
+/** Whether the channel has what it needs to post. */
+export async function configured(env: Env, channel: Channel): Promise<boolean> {
+  const has = async (n: string) => !!(await getToken(env.DB!, n));
+  switch (channel) {
+    case 'facebook': return (await has('facebook_page')) && (await has('facebook_page_id'));
+    case 'instagram': return (await has('facebook_page')) && (await has('instagram_id'));
+    case 'threads': return (await has('threads')) && (await has('threads_id'));
+    case 'x': return !!(env.X_API_KEY && env.X_API_SECRET && env.X_ACCESS_TOKEN && env.X_ACCESS_SECRET);
+    case 'linkedin': return !!(env.LINKEDIN_ACCESS_TOKEN && env.LINKEDIN_ORG_ID);
+  }
+}

@@ -1,6 +1,10 @@
 import { purgeStalePending, handleAdmin, handleFideLookup, handleHealth, handleRegister, handleStripeWebhook, json } from './handlers.ts';
 import type { Env } from './types.ts';
+import { runDaily } from './social/run.ts';
 import { finnishRedirect, isEnglishPage } from './lang.ts';
+
+/** Fires at 07:00 and 08:00 UTC: one of them is 10:00 in Finland whatever the season. */
+export const SOCIAL_CRON = '0 7,8 * * *';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -22,7 +26,17 @@ export default {
     out.headers.append('vary', 'Accept-Language, Cookie');
     return out;
   },
-  async scheduled(_event: unknown, env: Env): Promise<void> {
+  async scheduled(event: { cron?: string }, env: Env): Promise<void> {
+    // The social media job has its own schedule (wrangler.jsonc); every other schedule is the daily clean-up.
+    if (event?.cron === SOCIAL_CRON) {
+      try {
+        console.log('social', JSON.stringify(await runDaily(env, new Date())));
+      } catch (e) {
+        // For example the social tables do not exist yet (migrations/0002_social.sql has not been applied).
+        console.error('social job failed:', (e as Error).message);
+      }
+      return;
+    }
     await purgeStalePending(env);
   },
 };

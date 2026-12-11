@@ -1,0 +1,76 @@
+// The daily job: introduce the next guest on every enabled channel. It goes through the guests once (a "cycle") and then stops
+// until an organiser restarts it (set next_index back to 0 in the admin page).
+import type { Env } from '../types.ts';
+import { PUBLISH, configured } from './channels.ts';
+import { getState, log, recentLog, setState, CHANNELS } from './store.ts';
+import type { Channel } from './store.ts';
+import { refreshThreads } from './tokens.ts';
+import { SITE, buildPost } from './text.ts';
+import type { Post, SocialGuest } from './text.ts';
+
+/** 10:00 in Finland is 07:00 UTC in summer and 08:00 UTC in winter, so the schedule fires at both and this decides. */
+export const POST_HOUR = 10;
+const TZ = 'Europe/Helsinki';
+
+export function helsinki(now: Date): { date: string; hour: number } {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(now).map((p) => [p.type, p.value]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
+}
+
+export async function loadGuests(env: Env): Promise<SocialGuest[]> {
+  const url = `${SITE}/social/guests.json`;
+  const res = env.ASSETS ? await env.ASSETS.fetch(new Request(url)) : await fetch(url);
+  if (!res.ok) throw new Error(`guest list not found (${res.status})`);
+  return ((await res.json()) as { guests: SocialGuest[] }).guests;
+}
+
+export interface RunResult { skipped?: string; slug?: string; results?: { channel: string; status: string; detail: string }[]; note?: string }
+
+/** `force` is for an organiser pressing "post now": it ignores the time of day and the one-per-day rule. */
+export async function runDaily(env: Env, now: Date, force = false): Promise<RunResult> {
+  if (!env.DB) return { skipped: 'no database' };
+  const state = await getState(env.DB);
+  if (state.mode === 'off') return { skipped: 'off' };
+  const { date, hour } = helsinki(now);
+  if (!force && hour !== POST_HOUR) return { skipped: 'not posting time' };
+  if (!force && state.mode === 'live' && state.lastRunDate === date) return { skipped: 'already posted today' };
+
+  const note = await refreshThreads(env, now);
+  const guests = await loadGuests(env);
+  if (state.nextIndex >= guests.length) return { skipped: 'cycle complete (paused until restarted)', note: note ?? undefined };
+  const post = buildPost(guests[state.nextIndex]);
+
+  const results: NonNullable<RunResult['results']> = [];
+  for (const channel of state.channels) {
+    if (state.mode === 'dry') { results.push({ channel, status: 'dry', detail: textFor(channel, post) }); await log(env.DB, now, post.slug, channel, 'dry', 'dry run: nothing was sent'); continue; }
+    try {
+      if (!(await configured(env, channel))) throw new Error('channel is not set up');
+      const id = await PUBLISH[channel](env, post);
+      results.push({ channel, status: 'ok', detail: id });
+      await log(env.DB, now, post.slug, channel, 'ok', id);
+    } catch (e) {
+      results.push({ channel, status: 'error', detail: (e as Error).message });
+      await log(env.DB, now, post.slug, channel, 'error', (e as Error).message);
+    }
+  }
+  // A live attempt uses up the guest's day, even if a channel failed: repeating could double-post on the others.
+  if (state.mode === 'live') { await setState(env.DB, 'next_index', String(state.nextIndex + 1)); await setState(env.DB, 'last_run_date', date); }
+  return { slug: post.slug, results, note: note ?? undefined };
+}
+
+export const textFor = (channel: Channel, post: Post) => (channel === 'x' ? post.x : channel === 'threads' ? post.threads : post.long);
+
+/** What the admin page shows: settings, what is set up, the next post as each channel would get it, and the recent attempts. */
+export async function status(env: Env, now: Date) {
+  const db = env.DB!;
+  const state = await getState(db);
+  const guests = await loadGuests(env).catch(() => [] as SocialGuest[]);
+  const next = guests[state.nextIndex];
+  const post = next ? buildPost(next) : null;
+  const channels = await Promise.all(CHANNELS.map(async (c) => ({ channel: c, configured: await configured(env, c), enabled: state.channels.includes(c), text: post ? textFor(c, post) : null })));
+  return {
+    state, now: helsinki(now), guests: guests.map((g, i) => ({ slug: g.slug, name: g.name, done: i < state.nextIndex })),
+    next: post ? { slug: post.slug, name: post.name, image: post.image } : null, channels, log: await recentLog(db),
+  };
+}

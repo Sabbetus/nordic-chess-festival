@@ -32,4 +32,19 @@ export interface Env {
   TURNSTILE_API_BASE?: string;
   /** Only for tests and local development (a fake Stripe server). */
   STRIPE_API_BASE?: string;
+  /** Social media posting (docs/social-setup.md). Secrets, except the page id. */
+  META_APP_ID?: string;
+  META_APP_SECRET?: string;
+  /** Short-lived, used once by setup; delete it afterwards. */
+  FB_USER_TOKEN?: string;
+  FB_PAGE_ID?: string;
+  THREADS_APP_SECRET?: string;
+  THREADS_TOKEN?: string;
+  X_API_KEY?: string;
+  X_API_SECRET?: string;
+  X_ACCESS_TOKEN?: string;
+  X_ACCESS_SECRET?: string;
+  LINKEDIN_ACCESS_TOKEN?: string;
+  LINKEDIN_ORG_ID?: string;
+  LINKEDIN_VERSION?: string;
 }

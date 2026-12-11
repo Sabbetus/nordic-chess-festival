@@ -1,0 +1,71 @@
+// The words of the daily "meet our guest" posts. Pure functions, so the limits of each network can be tested.
+
+export const SITE = 'https://nordicchess.fi';
+const EVENT = 'Nordic Chess Festival · Kangasala, Finland · 12–20 June 2027';
+const HASHTAGS = '#chess #NordicChessFestival';
+
+export interface SocialGuest {
+  slug: string;
+  name: string;
+  tagline: string;
+  /** The first paragraph of the English bio. */
+  bio: string;
+}
+
+export interface Post {
+  slug: string;
+  name: string;
+  /** Public address of the 1080×1350 picture. */
+  image: string;
+  alt: string;
+  /** Facebook, Instagram, LinkedIn. */
+  long: string;
+  /** Threads: at most 500 characters. */
+  threads: string;
+  /** X: at most 280 characters, a link counting as 23. */
+  x: string;
+}
+
+export const THREADS_LIMIT = 500;
+export const X_LIMIT = 280;
+/** X counts every link as 23 characters, whatever its length. */
+export const X_LINK_LENGTH = 23;
+
+const sentence = (s: string) => { const t = s.trim(); return /[.!?…]$/.test(t) ? t : `${t}.`; };
+
+/** Cuts at the last full sentence that fits; failing that at a word, with an ellipsis. */
+export function trimTo(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const head = text.slice(0, max);
+  const stop = Math.max(head.lastIndexOf('. '), head.lastIndexOf('! '), head.lastIndexOf('? '));
+  if (stop > max * 0.4) return head.slice(0, stop + 1);
+  const space = head.lastIndexOf(' ');
+  return `${head.slice(0, Math.max(space, 0)).replace(/[,;:\s]+$/, '')}…`;
+}
+
+/** The length X counts: links weigh 23 characters. */
+export function xLength(text: string): number {
+  return Array.from(text.replace(/https?:\/\/\S+/g, 'x'.repeat(X_LINK_LENGTH))).length;
+}
+
+export function buildPost(g: SocialGuest): Post {
+  const head = `Meet our guest: ${g.name}\n\n${sentence(g.tagline)}\n\n`;
+  const tail = `\n\n${EVENT}\n${SITE}\n\n${HASHTAGS}`;
+  const long = `${head}${g.bio}${tail}`;
+
+  const threadsRoom = THREADS_LIMIT - head.length - tail.length;
+  const threads = threadsRoom >= 80 ? `${head}${trimTo(g.bio, threadsRoom)}${tail}` : `${head.trimEnd()}${tail}`.slice(0, THREADS_LIMIT);
+
+  const xStart = `Meet our guest: ${g.name}. `;
+  const xEnd = ` Find out more at ${SITE} #chess`;
+  const xRoom = X_LIMIT - xLength(xStart) - xLength(xEnd);
+  const x = `${xStart}${trimTo(sentence(g.tagline), xRoom)}${xEnd}`;
+
+  return {
+    slug: g.slug,
+    name: g.name,
+    image: `${SITE}/social/guests/${g.slug}.jpg`,
+    alt: `${g.name}, a guest at the Nordic Chess Festival`,
+    long, threads, x,
+  };
+}

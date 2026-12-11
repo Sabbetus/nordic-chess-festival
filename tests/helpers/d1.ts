@@ -5,7 +5,7 @@ import type { D1Like, D1Statement } from '../../worker/types.ts';
 
 export function makeDb(): D1Like & { raw: DatabaseSync } {
   const raw = new DatabaseSync(':memory:');
-  raw.exec(readFileSync(new URL('../../migrations/0001_init.sql', import.meta.url), 'utf8'));
+  for (const file of ['0001_init.sql', '0002_social.sql']) raw.exec(readFileSync(new URL(`../../migrations/${file}`, import.meta.url), 'utf8'));
   return {
     raw,
     prepare(sql: string): D1Statement {

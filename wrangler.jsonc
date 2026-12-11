@@ -8,11 +8,12 @@
   "name": "nordic-chess-festival",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
+  // Two schedules: the clean-up at 03:17 UTC, and the social media post (07:00 and 08:00 UTC; the Worker posts only at 10:00 Finnish time).
   // Daily clean-up of unpaid registrations (personal data is not kept for nothing).
   "d1_databases": [{ "binding": "DB", "database_name": "ncf-registrations", "database_id": "5f2de8da-5b45-4891-a122-dab54da915f7" }],
   // FIDE's player list (see scripts/upload-fide.mjs). Create the bucket first: wrangler deploy fails if it does not exist.
   "r2_buckets": [{ "binding": "FIDE_LIST", "bucket_name": "ncf-fide" }],
-  "triggers": { "crons": ["17 3 * * *"] },
+  "triggers": { "crons": ["17 3 * * *", "0 7,8 * * *"] },
   // The Worker runs first for the API and for English pages (to send Finnish-speaking visitors to /fi/, see
   // worker/lang.ts). Finnish pages, the admin page, fonts and other files are served straight from the assets.
   "assets": {
