@@ -24,10 +24,11 @@ test('post texts respect each network\'s limit and link to the front page', () =
     assert.match(p.instagram, /Join us in Kangasala in June!\n\nLink in bio\n\n#chess #NordicChessFestival$/);
     assert.doesNotMatch(p.instagram, /https?:\/\//);
     assert.doesNotMatch(p.long, /\/guests/);
-    assert.match(p.x, /Link in bio #chess #NordicChessFestival$/);
+    assert.match(p.x, /\n\nLink in bio\n#chess #NordicChessFestival$/);
     assert.doesNotMatch(p.x, /https?:\/\/|nordicchess\.fi/); // no link in the X text: links cost more
     assert.equal(p.image, `https://nordicchess.fi/social/guests/${g.slug}.jpg`);
   }
+  assert.ok(buildPost(GUESTS[0]).x.length > 200, 'the X text uses the room it has'); // a long bio fills it
   assert.match(buildPost(GUESTS[0]).long, /Broke|broke Bobby Fischer/); // full bio on the long channels
   const huge = buildPost({ ...GUESTS[0], bio: `${LONG_BIO} ${LONG_BIO} Final sentence.` });
   assert.doesNotMatch(huge.threads, /Final sentence/); // a bio that does not fit is trimmed for Threads

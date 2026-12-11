@@ -59,10 +59,11 @@ export function buildPost(g: SocialGuest): Post {
   const threadsRoom = THREADS_LIMIT - head.length - tail.length;
   const threads = threadsRoom >= 80 ? `${head}${trimTo(g.bio, threadsRoom)}${tail}` : `${head.trimEnd()}${tail}`.slice(0, THREADS_LIMIT);
 
-  const xStart = `Meet our guest: ${g.name}. `;
-  const xEnd = ' Link in bio #chess #NordicChessFestival';
+  // X: same shape as the other posts, the bio trimmed to what is left of the 280 characters.
+  const xStart = `Meet our guest: ${g.name}\n\n${sentence(g.tagline)}\n\n`;
+  const xEnd = `\n\nLink in bio\n${HASHTAGS}`;
   const xRoom = X_LIMIT - xLength(xStart) - xLength(xEnd);
-  const x = `${xStart}${trimTo(sentence(g.tagline), xRoom)}${xEnd}`;
+  const x = xRoom >= 40 ? `${xStart}${trimTo(g.bio, xRoom)}${xEnd}` : `${xStart.trimEnd()}${xEnd}`;
 
   return {
     slug: g.slug,
