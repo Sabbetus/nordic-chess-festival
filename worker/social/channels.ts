@@ -46,8 +46,9 @@ async function threads(env: Env, post: Post): Promise<string> {
   return String(r.id);
 }
 
-async function picture(post: Post): Promise<Blob> {
-  const res = await fetch(post.image);
+/** Read through the assets binding: the Worker cannot fetch its own public address (Cloudflare answers 522). */
+async function picture(env: Env, post: Post): Promise<Blob> {
+  const res = env.ASSETS ? await env.ASSETS.fetch(new Request(post.image)) : await fetch(post.image);
   if (!res.ok) throw new ApiError(`picture not found (${res.status}): ${post.image}`);
   return new Blob([await res.arrayBuffer()], { type: 'image/jpeg' });
 }
@@ -56,7 +57,7 @@ async function x(env: Env, post: Post): Promise<string> {
   const bearer = `Bearer ${await xAccessToken(env, new Date())}`;
   const upload = 'https://api.x.com/2/media/upload';
   const body = new FormData();
-  body.set('media', await picture(post), `${post.slug}.jpg`);
+  body.set('media', await picture(env, post), `${post.slug}.jpg`);
   body.set('media_category', 'tweet_image');
   body.set('media_type', 'image/jpeg');
   const media = await api(upload, { method: 'POST', headers: { authorization: bearer }, body });
@@ -80,7 +81,7 @@ async function linkedin(env: Env, post: Post): Promise<string> {
   const headers = { authorization: `Bearer ${token}`, 'linkedin-version': env.LINKEDIN_VERSION ?? '202606', 'x-restli-protocol-version': '2.0.0' };
   const owner = `urn:li:organization:${org}`;
   const init = await api('https://api.linkedin.com/rest/images?action=initializeUpload', { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify({ initializeUploadRequest: { owner } }) });
-  const put = await fetch(init.value.uploadUrl, { method: 'PUT', headers: { authorization: `Bearer ${token}`, 'content-type': 'image/jpeg' }, body: await picture(post) });
+  const put = await fetch(init.value.uploadUrl, { method: 'PUT', headers: { authorization: `Bearer ${token}`, 'content-type': 'image/jpeg' }, body: await picture(env, post) });
   if (!put.ok) throw new ApiError(`LinkedIn picture upload failed (${put.status})`);
   const res = await fetch('https://api.linkedin.com/rest/posts', {
     method: 'POST', headers: { ...headers, 'content-type': 'application/json' },
