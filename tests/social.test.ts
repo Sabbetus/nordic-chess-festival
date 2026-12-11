@@ -1,6 +1,6 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPost, trimTo, xLength, THREADS_LIMIT, X_LIMIT, type SocialGuest } from '../worker/social/text.ts';
+import { buildPost, trimTo, trimClean, xLength, THREADS_LIMIT, X_LIMIT, type SocialGuest } from '../worker/social/text.ts';
 import { helsinki, runDaily, status } from '../worker/social/run.ts';
 import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
 import { setupTokens, xAuthorize, xConnect, xAccessToken } from '../worker/social/tokens.ts';
@@ -35,6 +35,9 @@ test('post texts respect each network\'s limit and link to the front page', () =
   assert.ok(huge.threads.length <= THREADS_LIMIT);
   assert.match(huge.long, /Final sentence/);
   assert.equal(trimTo('First. Second. Third.', 15), 'First. Second.');
+  assert.match(buildPost(GUESTS[0]).x, /at the age of ten\.\n\nLink in bio/); // X ends at a clause, with no ellipsis
+  assert.doesNotMatch(buildPost(GUESTS[0]).x, /…/);
+  assert.equal(trimClean('A fairly long first clause that stands on its own, and then a clause that carries on and on', 70), 'A fairly long first clause that stands on its own.');
 });
 
 test('Finnish time: 10:00 is 07:00 UTC in summer and 08:00 UTC in winter', () => {

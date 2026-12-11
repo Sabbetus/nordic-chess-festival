@@ -46,6 +46,18 @@ export function trimTo(text: string, max: number): string {
 }
 
 /** The length X counts: links weigh 23 characters. */
+/** For X, where there is no "read more" to follow an ellipsis: ends at a full sentence or at a comma (closed with a full stop), whichever keeps more. */
+export function trimClean(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const head = text.slice(0, max);
+  const stop = Math.max(head.lastIndexOf('. '), head.lastIndexOf('! '), head.lastIndexOf('? '));
+  const comma = head.lastIndexOf(', ');
+  const bySentence = stop > 0 ? head.slice(0, stop + 1) : '';
+  const byComma = comma > 0 && comma + 1 <= max ? `${head.slice(0, comma)}.` : '';
+  const best = byComma.length > bySentence.length ? byComma : bySentence;
+  return best.length >= 40 ? best : trimTo(text, max);
+}
+
 export function xLength(text: string): number {
   return Array.from(text.replace(/https?:\/\/\S+/g, 'x'.repeat(X_LINK_LENGTH))).length;
 }
@@ -63,7 +75,7 @@ export function buildPost(g: SocialGuest): Post {
   const xStart = `Meet our guest: ${g.name}\n\n${sentence(g.tagline)}\n\n`;
   const xEnd = `\n\nLink in bio\n${HASHTAGS}`;
   const xRoom = X_LIMIT - xLength(xStart) - xLength(xEnd);
-  const x = xRoom >= 40 ? `${xStart}${trimTo(g.bio, xRoom)}${xEnd}` : `${xStart.trimEnd()}${xEnd}`;
+  const x = xRoom >= 40 ? `${xStart}${trimClean(g.bio, xRoom)}${xEnd}` : `${xStart.trimEnd()}${xEnd}`;
 
   return {
     slug: g.slug,
