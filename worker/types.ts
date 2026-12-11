@@ -36,7 +36,7 @@ export interface Env {
   SOCIAL_TOKEN?: string;
   META_APP_ID?: string;
   META_APP_SECRET?: string;
-  /** Short-lived, used once by setup; delete it afterwards. */
+  /** Short-lived, only read by setup. Keep it in place and replace the value when setup is repeated. */
   FB_USER_TOKEN?: string;
   FB_PAGE_ID?: string;
   THREADS_APP_SECRET?: string;
