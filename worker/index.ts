@@ -1,10 +1,13 @@
 import { purgeStalePending, handleAdmin, handleSocial, handleFideLookup, handleHealth, handleRegister, handleStripeWebhook, json } from './handlers.ts';
 import type { Env } from './types.ts';
 import { runDaily } from './social/run.ts';
+import { scan as redditScan } from './social/reddit.ts';
 import { finnishRedirect, isEnglishPage } from './lang.ts';
 
 /** Fires at 07:00 and 08:00 UTC: one of them is 10:00 in Finland whatever the season. */
 export const SOCIAL_CRON = '0 7,8 * * *';
+/** Every 12 hours: look for Reddit threads worth answering (07:20 and 19:20 Finnish winter time). */
+export const REDDIT_CRON = '20 5,17 * * *';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -35,6 +38,14 @@ export default {
       } catch (e) {
         // For example the social tables do not exist yet (migrations/0002_social.sql has not been applied).
         console.error('social job failed:', (e as Error).message);
+      }
+      return;
+    }
+    if (event?.cron === REDDIT_CRON) {
+      try {
+        console.log('reddit', JSON.stringify(await redditScan(env, new Date())));
+      } catch (e) {
+        console.error('reddit scan failed:', (e as Error).message);
       }
       return;
     }

@@ -11,6 +11,7 @@ import { CHANNELS, setState } from './social/store.ts';
 import { ApiError, setupTokens, xAuthorize, xConnect } from './social/tokens.ts';
 import { loadGuests, runDaily, status as socialStatus } from './social/run.ts';
 import { buildPost } from './social/text.ts';
+import { SEARCHES, inbox as redditInbox, mark as redditMark, normalise, runActor, scan as redditScan } from './social/reddit.ts';
 import { facebookStory, instagramStory } from './social/channels.ts';
 
 export const json = (data: unknown, status = 200) =>
@@ -235,6 +236,12 @@ export async function handleSocial(request: Request, env: Env): Promise<Response
   const db = env.DB;
   const now = new Date();
   if (request.method === 'GET' && url.pathname === '/api/social') return json(await socialStatus(env, now));
+  if (request.method === 'GET' && url.pathname === '/api/social/reddit/inbox') {
+    // Threads found on Reddit that nobody has dealt with yet (default), or with ?status=drafted / skipped. Read by Claude to draft replies.
+    const status = url.searchParams.get('status') ?? 'new';
+    if (!['new', 'drafted', 'skipped'].includes(status)) return json({ error: 'bad_request' }, 400);
+    return json({ threads: await redditInbox(db, status, Number(url.searchParams.get('limit') ?? 50) || 50) });
+  }
   if (request.method !== 'POST') return json({ error: 'not_found' }, 404);
   if (url.pathname === '/api/social/setup') return json(await setupTokens(env, now));
   if (url.pathname === '/api/social/x/authorize' || url.pathname === '/api/social/x/connect') {
@@ -243,6 +250,30 @@ export async function handleSocial(request: Request, env: Env): Promise<Response
       const b = (await request.json().catch(() => null)) as { code?: string } | null;
       if (!b?.code || typeof b.code !== 'string') return json({ error: 'bad_request' }, 400);
       return json(await xConnect(env, b.code, now));
+    } catch (e) {
+      if (e instanceof ApiError) return json({ error: e.message }, 400);
+      throw e;
+    }
+  }
+  if (url.pathname.startsWith('/api/social/reddit/')) {
+    try {
+      const b = (await request.json().catch(() => ({}))) as { name?: string; max?: number; window?: string; ids?: string[]; status?: string };
+      if (url.pathname === '/api/social/reddit/scan') return json(await redditScan(env, now)); // all searches, stored
+      if (url.pathname === '/api/social/reddit/test') {
+        // One search, small and not stored: shows what the actor returns. { name, max (<= 25), window }
+        const search = SEARCHES.find((x) => x.name === b.name);
+        if (!search) return json({ error: 'bad_request', searches: SEARCHES.map((x) => x.name) }, 400);
+        const max = Math.min(Math.max(Math.floor(Number(b.max ?? 5)) || 5, 1), 25);
+        const input = { ...search.input, maxPostsPerSource: max, ...(b.window ? { postedAfter: String(b.window).slice(0, 30) } : {}) };
+        const items = await runActor(env, input);
+        const sample = items.slice(0, 3).map((it) => Object.fromEntries(Object.entries(it).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 160) : v])));
+        return json({ search: search.name, input, records: items.length, posts: items.map(normalise).filter(Boolean).length, normalised: items.map(normalise).filter(Boolean).slice(0, 5), sampleRaw: sample });
+      }
+      if (url.pathname === '/api/social/reddit/handled') {
+        if (!Array.isArray(b.ids) || !b.ids.every((i) => typeof i === 'string') || !['drafted', 'skipped', 'new'].includes(b.status ?? '')) return json({ error: 'bad_request' }, 400);
+        return json({ updated: await redditMark(db, b.ids, b.status as 'drafted' | 'skipped' | 'new') });
+      }
+      return json({ error: 'not_found' }, 404);
     } catch (e) {
       if (e instanceof ApiError) return json({ error: e.message }, 400);
       throw e;

@@ -46,6 +46,8 @@ export interface Env {
   X_CLIENT_SECRET?: string;
   /** Optional; must match the callback URL registered in the X app. Default https://nordicchess.fi */
   X_REDIRECT_URI?: string;
+  /** Apify API token (Reddit monitoring, docs/reddit-monitoring.md). Secret. */
+  APIFY_TOKEN?: string;
   LINKEDIN_ACCESS_TOKEN?: string;
   LINKEDIN_ORG_ID?: string;
   LINKEDIN_VERSION?: string;
