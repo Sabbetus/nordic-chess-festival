@@ -9,17 +9,35 @@ export const THREADS = 'https://graph.threads.net';
 /** An error from a network's API. The message never contains a token. */
 export class ApiError extends Error {}
 
+/** Waits (in ms) before each retry of a call that Meta refused because of its rate limit. Tests set it to zero. */
+export const retry = { delays: [15_000, 45_000, 90_000] };
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Meta's own "too many calls" answer: the request was refused, nothing was created, so trying again later cannot post twice.
+ * Anything else (timeouts, server errors, other refusals) is never retried: it might have gone through.
+ */
+function isRateLimit(url: string, body: any): boolean {
+  if (!/^https:\/\/graph\.(facebook|threads)\./.test(url)) return false;
+  const e = body?.error;
+  if (!e || typeof e !== 'object') return false;
+  return [4, 17, 32, 613, 80002, 80006, 80007].includes(e.code) || /request limit reached|too many calls|rate limit/i.test(String(e.message ?? ''));
+}
+
 export async function api(url: string, init?: RequestInit): Promise<any> {
-  const res = await fetch(url, init);
-  const text = await res.text();
-  let body: any = null;
-  try { body = JSON.parse(text); } catch { /* not JSON */ }
-  if (!res.ok || body?.error) {
-    const e = body?.error;
-    const msg = typeof e === 'string' ? e : e?.message ?? e?.error_user_msg ?? text.slice(0, 300);
-    throw new ApiError(`${res.status} ${String(msg).slice(0, 400)}`);
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, init);
+    const text = await res.text();
+    let body: any = null;
+    try { body = JSON.parse(text); } catch { /* not JSON */ }
+    if (!res.ok || body?.error) {
+      if (attempt < retry.delays.length && isRateLimit(url, body)) { await wait(retry.delays[attempt]); continue; }
+      const e = body?.error;
+      const msg = typeof e === 'string' ? e : e?.message ?? e?.error_user_msg ?? text.slice(0, 300);
+      throw new ApiError(`${res.status} ${String(msg).slice(0, 400)}${attempt ? ` (after ${attempt} retries)` : ''}`);
+    }
+    return body;
   }
-  return body;
 }
 
 const qs = (o: Record<string, string>) => new URLSearchParams(o).toString();

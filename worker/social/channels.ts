@@ -5,11 +5,11 @@ import { getToken } from './store.ts';
 import type { Channel } from './store.ts';
 import { ApiError, GRAPH, THREADS, api, xAccessToken } from './tokens.ts';
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Tests turn the waiting off. */
 /** Threads allows one topic tag per post, sent in its own field. */
 export const THREADS_TOPIC = 'Chess';
-export const timing = { poll: 3000, tries: 20 };
+export const timing = { poll: 3000, tries: 20, /** Pause before Instagram and Threads, so Meta's calls are not all made in one burst. */ gap: 20_000 };
 
 const form = (o: Record<string, string>) => ({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
 

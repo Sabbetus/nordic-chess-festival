@@ -1,7 +1,7 @@
 // The daily job: introduce the next guest on every enabled channel. It goes through the guests once (a "cycle") and then stops
 // until an organiser restarts it (set next_index back to 0 in the admin page).
 import type { Env } from '../types.ts';
-import { PUBLISH, configured } from './channels.ts';
+import { PUBLISH, configured, sleep, timing } from './channels.ts';
 import { getState, log, recentLog, setState, CHANNELS } from './store.ts';
 import type { Channel } from './store.ts';
 import { refreshThreads } from './tokens.ts';
@@ -42,7 +42,11 @@ export async function runDaily(env: Env, now: Date, force = false): Promise<RunR
   const post = buildPost(guests[state.nextIndex]);
 
   const results: NonNullable<RunResult['results']> = [];
+  let first = true;
   for (const channel of state.channels) {
+    // Spread the Meta calls out (a burst of them has been refused as "application request limit reached").
+    if (state.mode === 'live' && !first && (channel === 'instagram' || channel === 'threads')) await sleep(timing.gap);
+    first = false;
     if (state.mode === 'dry') { results.push({ channel, status: 'dry', detail: textFor(channel, post) }); await log(env.DB, now, post.slug, channel, 'dry', 'dry run: nothing was sent'); continue; }
     try {
       if (!(await configured(env, channel))) throw new Error('channel is not set up');

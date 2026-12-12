@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildPost, trimTo, trimClean, xLength, THREADS_LIMIT, X_LIMIT, type SocialGuest } from '../worker/social/text.ts';
 import { helsinki, runDaily, status } from '../worker/social/run.ts';
 import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
-import { setupTokens, xAuthorize, xConnect, xAccessToken } from '../worker/social/tokens.ts';
+import { setupTokens, xAuthorize, xConnect, xAccessToken, retry, api, ApiError } from '../worker/social/tokens.ts';
 import { timing, instagramStory, facebookStory } from '../worker/social/channels.ts';
 import type { Env } from '../worker/types.ts';
 import { makeDb } from './helpers/d1.ts';
@@ -52,7 +52,7 @@ let env: Env;
 
 beforeEach(() => {
   calls = [];
-  timing.poll = 0;
+  timing.poll = 0; timing.gap = 0; retry.delays = [0, 0, 0];
   env = { DB: makeDb(), ASSETS: { fetch: async () => new Response(JSON.stringify({ guests: GUESTS })) } } as Env;
   globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -257,4 +257,35 @@ test('the Facebook story of one guest can be published on its own, and a failing
   const r = await runDaily(env, TEN);
   assert.equal(r.results?.[0].status, 'ok');
   assert.match(r.results![0].detail, /^page_1, story FAILED: .*no story/);
+});
+
+test('Meta rate-limit answers are retried (the request was refused), everything else is not', async () => {
+  await tokens();
+  await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'instagram');
+  const inner = globalThis.fetch;
+  let refused = 0;
+  globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
+    if (/\/456\/media$/.test(String(input)) && refused < 2) { refused++; return Response.json({ error: { message: 'Application request limit reached', code: 4 } }, { status: 403 }); }
+    return inner(input, init);
+  }) as typeof fetch;
+  const r = await runDaily(env, TEN);
+  assert.equal(r.results?.[0].status, 'ok', JSON.stringify(r));
+  assert.equal(refused, 2); // refused twice, then went through
+
+  // Always refused: three retries, then the error is reported (with the number of retries).
+  let n = 0;
+  globalThis.fetch = (async () => { n++; return Response.json({ error: { message: 'Application request limit reached', code: 4 } }, { status: 403 }); }) as typeof fetch;
+  await assert.rejects(api('https://graph.facebook.com/v23.0/1/media'), /request limit reached.*after 3 retries/);
+  assert.equal(n, 4);
+
+  // Any other failure (a server error, a timeout-like 500, a normal refusal) is tried once only.
+  n = 0;
+  globalThis.fetch = (async () => { n++; return Response.json({ error: { message: 'Unexpected error', code: 2 } }, { status: 500 }); }) as typeof fetch;
+  await assert.rejects(api('https://graph.facebook.com/v23.0/1/media'), ApiError);
+  assert.equal(n, 1);
+  // And other networks' APIs are never retried, whatever they say.
+  n = 0;
+  globalThis.fetch = (async () => { n++; return Response.json({ error: { message: 'rate limit', code: 4 } }, { status: 429 }); }) as typeof fetch;
+  await assert.rejects(api('https://api.x.com/2/tweets'), ApiError);
+  assert.equal(n, 1);
 });
