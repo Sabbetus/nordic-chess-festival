@@ -1,12 +1,18 @@
 # Reddit: finding threads worth answering
 
-Reddit blocks requests from cloud servers (checked 12 Dec 2026: the JSON and search feeds answered 403/404 from this environment), and promotion by bots gets accounts banned. So nothing here posts or reads Reddit by itself. The work is split:
+## Status (12 Dec 2026): plan chosen, not built yet
 
-1. **F5Bot** (free, f5bot.com) watches Reddit for chosen phrases and emails the organiser when one appears in a new post or comment.
-2. **The organiser** looks at the thread, and if it is worth answering, pastes the link or the text to Claude.
-3. **Claude drafts** a short, genuine reply. **The organiser edits and posts it by hand.** Nothing is ever posted automatically.
+The threads must come to Claude automatically; Claude drafts replies and the organiser posts them by hand. Nothing is ever posted automatically.
 
-The Reddit account's profile is the real advertisement. Most comments should just be useful; a link is the exception.
+Reddit blocks cloud servers (our own checks: the JSON and search feeds answered 403/404), and reports say Reddit's official API now needs approval and its RSS feeds are being shut down. So the chosen route is a scraper service:
+
+1. **Apify** (free plan with $5 monthly credit; a $19/month plan if needed). Actor: **harshmaur/reddit-scraper** (most used and best reviewed of the ones compared; returns full post text; subreddit search, newest first, time windows; no Reddit login). Priced per saved result, $2.00 per 1,000 on the free plan. Not chosen: getanyapi/reddit-search-scraper (cheapest at $0.14 per 1,000 but no post text, few users) and signalengine/reddit-keyword-monitor (depends on Reddit's RSS).
+2. **Setup:** two runs a day, each looking at the last 12 hours only (so no result is billed twice): every new post in r/TournamentChess, and keyword matches in r/chess and r/chessbeginners. Do not fetch comments (each comment is billed as a result). Expected cost is about $1-2 a month if 10-30 threads match a day; to be measured over a week.
+3. **Pipeline:** the Worker calls the actor on a schedule (the Apify API token is a Cloudflare secret), keeps new threads in the database and skips ones already seen. A new endpoint, protected like `/api/social`, lets a scheduled Claude task read them, draft replies and update a private page. The organiser posts what they like.
+4. **Next steps:** the organiser creates the Apify account; the API token goes in through the secure credential form (never in chat); Claude tests the actor with one small run (about 20 results) and shows the output; then build the Worker part.
+5. **Risks:** scraping services work around Reddit's access rules (check Reddit's terms; read-only monitoring of public posts, never automatic posting), and community actors can break or change prices, so the Worker should make it easy to switch.
+
+The older idea, F5Bot keyword alerts by email read through the Gmail connector (free, but only a snippet and a link), remains the fallback. Its keywords are below.
 
 ## What we can point to
 
