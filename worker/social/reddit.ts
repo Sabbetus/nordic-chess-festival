@@ -20,7 +20,7 @@ export const SEARCHES: Search[] = [
   { name: 'chessbeginners', input: { ...base, searchSubreddit: 'chessbeginners', searchQueries: ['tournament', 'OTB', 'first tournament', 'where to play', 'chess calendar', 'festival'], maxPostsPerSource: 10 } },
   { name: 'finland', input: { ...base, searchSubreddit: 'Finland', searchQueries: ['chess'], maxPostsPerSource: 10 } },
   { name: 'suomi', input: { ...base, searchSubreddit: 'suomi', searchQueries: ['shakki', 'shakkiturnaus'], maxPostsPerSource: 10 } },
-  { name: 'brands', input: { ...base, searchQueries: ['nordicchess', 'chessherald', 'chesstournamentcalendar', '"nordic chess festival"'], maxPostsPerSource: 10 } },
+  { name: 'brands', input: { ...base, searchQueries: ['"nordicchess"', '"chessherald"', '"chesstournamentcalendar"', '"nordic chess festival"', '"nordicchess.fi"'], maxPostsPerSource: 10 } },
 ];
 
 export interface Thread { postId: string; subreddit: string; title: string; body: string; author: string; url: string; postedAt: string }
