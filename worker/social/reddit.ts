@@ -10,14 +10,14 @@ export const WINDOW = '13 hours';
 
 export interface Search { name: string; input: Record<string, unknown> }
 
-const QUESTIONS = ['tournament', 'festival', 'OTB', 'where to play', 'chess calendar'];
+const QUESTIONS = ['tournament', 'festival', 'OTB', 'where to play', 'chess calendar', 'etiquette', 'FIDE', 'norm', 'organizing'];
 const base = { sort: 'new', postedAfter: WINDOW, includeComments: false, includeNsfw: false };
 
 /** What is looked for. One actor run each; a run is charged per post it returns (plus a tiny start fee), so keep the caps low. */
 export const SEARCHES: Search[] = [
   { name: 'tournamentchess', input: { ...base, urls: ['https://www.reddit.com/r/TournamentChess/'], maxPostsPerSource: 40 } },
   { name: 'chess', input: { ...base, searchSubreddit: 'chess', searchQueries: QUESTIONS, maxPostsPerSource: 10 } },
-  { name: 'chessbeginners', input: { ...base, searchSubreddit: 'chessbeginners', searchQueries: ['tournament', 'OTB', 'first tournament', 'where to play', 'chess calendar', 'festival'], maxPostsPerSource: 10 } },
+  { name: 'chessbeginners', input: { ...base, searchSubreddit: 'chessbeginners', searchQueries: ['tournament', 'OTB', 'first tournament', 'where to play', 'chess calendar', 'festival', 'etiquette', 'FIDE', 'over the board'], maxPostsPerSource: 10 } },
   { name: 'finland', input: { ...base, searchSubreddit: 'Finland', searchQueries: ['chess'], maxPostsPerSource: 10 } },
   { name: 'suomi', input: { ...base, searchSubreddit: 'suomi', searchQueries: ['shakki', 'shakkiturnaus'], maxPostsPerSource: 10 } },
   { name: 'brands', input: { ...base, searchQueries: ['"nordicchess"', '"chessherald"', '"chesstournamentcalendar"', '"nordic chess festival"', '"nordicchess.fi"'], maxPostsPerSource: 10 } },
