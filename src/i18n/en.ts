@@ -167,6 +167,7 @@ const en = {
     title: 'Registration',
     lead: 'The entry fees can be seen {link}. The fee depends on your FIDE rating on the day you pay, and early bird pricing is available until 28 February 2027.',
     feesIntroLink: 'here',
+    scheduleRegsLink: 'Schedule & regulations',
     statusTitle: 'Registration opens soon',
     statusText: 'Online registration and payment will open shortly. Sign up for updates and we will let you know the moment it does.',
     statusCta: 'Sign up for updates',

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageHero from "../../components/PageHero.astro";
-import { localeStaticPaths, messages } from "../../i18n/utils";
+import { localeStaticPaths, localePath, messages } from "../../i18n/utils";
 export function getStaticPaths() { return localeStaticPaths(); }
 const { lang } = Astro.props;
 const m = messages[lang];
@@ -18,6 +18,7 @@ const description = r.lead.replace('{link}', r.feesIntroLink);
 
   <section class="section" id="register">
     <div class="container narrow-wrap">
+      <p class="reg-links"><a href={localePath(lang, '/main-event/')}>{r.scheduleRegsLink} <span class="arrow" aria-hidden="true">→</span></a></p>
       <div class="notice warn" data-cancelled hidden><p>{r.form.cancelled}</p></div>
       <noscript><style>[data-register-loading] { display: none !important; } [data-register-closed] { display: grid !important; }</style></noscript>
       <div class="reg-loading" data-register-loading aria-hidden="true"></div>
@@ -68,6 +69,7 @@ const description = r.lead.replace('{link}', r.feesIntroLink);
   /* Reserves the form's space while we ask whether registration is open, so the page below does not jump. */
   .reg-loading { min-height: 70rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: linear-gradient(180deg, var(--surface), transparent); }
   .fees-cta { margin-top: var(--space-5); }
+  .reg-links { margin: 0 0 var(--space-4); font-weight: 600; }
   .title { margin-bottom: var(--space-5); }
   .gap { margin-top: var(--space-6); }
   .rules { display: grid; gap: var(--space-3); padding-left: 1.25rem; margin-top: var(--space-4); }

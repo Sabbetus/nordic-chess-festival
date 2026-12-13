@@ -168,6 +168,7 @@ const fi: Messages = {
     title: 'Rekisteröityminen',
     lead: 'Osallistumismaksut näet {link}. Maksu riippuu FIDE-vahvuusluvustasi maksupäivänä, ja early bird -hinnat ovat voimassa 28. helmikuuta 2027 asti.',
     feesIntroLink: 'täältä',
+    scheduleRegsLink: 'Aikataulu ja kilpailumääräykset',
     statusTitle: 'Rekisteröityminen aukeaa pian',
     statusText: 'Verkkorekisteröityminen ja maksu aukeavat lähiaikoina. Tilaa uutiskirje, niin kerromme heti, kun se aukeaa.',
     statusCta: 'Tilaa uutiskirje',

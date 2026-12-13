@@ -8,7 +8,7 @@ Registration for the first Nordic Chess Festival is now open. The festival will 
 
 ## Main Event
 
-The Main Event is a nine-round open tournament with one round per day, rated by both FIDE and the Finnish federation, with GM, IM, WGM and WIM norms possible. The **10 000 € prize pool is guaranteed**, with prizes for the best woman, junior and senior and rating tier prizes, so there is something to play for at every level.
+The Main Event is a nine-round open tournament with one round per day, rated by both FIDE and the Finnish federation, with GM, IM, WGM and WIM norms possible. The **10 000 € prize pool is guaranteed**, with prizes for the best woman, junior and senior and rating tier prizes, so there is something to play for at every level. The full [schedule and regulations](/main-event/) are on the Main Event page.
 
 ## Guests
 

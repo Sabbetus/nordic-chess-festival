@@ -8,7 +8,7 @@ Ilmoittautuminen ensimmäiseen Nordic Chess Festivaliin on nyt auki. Festivaali 
 
 ## Pääturnaus
 
-Pääturnaus on yhdeksänkierroksinen avoin turnaus, jossa pelataan yksi kierros päivässä. Turnaus lasketaan sekä FIDEn että Suomen vahvuuslukuihin, ja siinä on mahdollista saavuttaa FIDEn arvonimikiinnityksiä (SM, KvM, NSM ja NKvM). **Palkintopotti on vähintään 10 000 €**, ja palkintoja jaetaan parhaalle naiselle, nuorelle ja seniorille sekä vahvuusluokittain, joten jokaisella tasolla on pelattavaa.
+Pääturnaus on yhdeksänkierroksinen avoin turnaus, jossa pelataan yksi kierros päivässä. Turnaus lasketaan sekä FIDEn että Suomen vahvuuslukuihin, ja siinä on mahdollista saavuttaa FIDEn arvonimikiinnityksiä (SM, KvM, NSM ja NKvM). **Palkintopotti on vähintään 10 000 €**, ja palkintoja jaetaan parhaalle naiselle, nuorelle ja seniorille sekä vahvuusluokittain, joten jokaisella tasolla on pelattavaa. Koko [aikataulu ja kilpailumääräykset](/fi/main-event/) löytyvät pääturnauksen sivulta.
 
 ## Vieraat
 
