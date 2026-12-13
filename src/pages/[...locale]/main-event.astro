@@ -118,7 +118,10 @@ const jsonLd = {
             {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
           </ul>
         </nav>
-        <div class="prose regs-body"><Content /></div>
+        <div class="regs-main">
+          <div class="prose regs-body"><Content /></div>
+          <p class="btn-row regs-cta"><a class="btn btn-primary" href={localePath(lang, '/register/')}>{m.common.register}</a></p>
+        </div>
       </div>
     </div>
   </section>
@@ -153,6 +156,8 @@ const jsonLd = {
   .toc a { display: block; padding: 0.2rem 0 0.2rem var(--space-4); margin-left: -1px; border-left: 1px solid transparent; font-size: var(--text-sm); color: var(--muted); }
   .toc a:hover { color: var(--ice); border-left-color: var(--ice); }
   .regs-body { max-width: 46rem; }
+  .regs-main { min-width: 0; }
+  .regs-cta { margin-top: var(--space-7); }
   .regs-body :global(h2) { font-size: 2rem; margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--line); }
   .regs-body :global(h2:first-child) { margin-top: 0; padding-top: 0; border-top: 0; }
   .regs-body :global(p + ul), .regs-body :global(p + ol) { margin-top: var(--space-3); }
