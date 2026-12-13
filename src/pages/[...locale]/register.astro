@@ -11,14 +11,14 @@ import { site } from "../../data/site";
 const r = m.register;
 const [introBefore, introAfter] = r.lead.split('{link}');
 const description = r.lead.replace('{link}', r.feesIntroLink);
+const [scheduleBefore, scheduleAfter] = r.scheduleIntro.split('{link}');
 ---
 
 <BaseLayout lang={lang} path="/register/" title={r.title} description={description}>
-  <PageHero title={r.title}>{introBefore}<a href="#fees">{r.feesIntroLink}</a>{introAfter}</PageHero>
+  <PageHero title={r.title}>{introBefore}<a href="#fees">{r.feesIntroLink}</a>{introAfter}<Fragment slot="more">{scheduleBefore}<a href={localePath(lang, '/main-event/')}>{r.scheduleRegsLink}</a>{scheduleAfter}</Fragment></PageHero>
 
   <section class="section" id="register">
     <div class="container narrow-wrap">
-      <p class="reg-links"><a href={localePath(lang, '/main-event/')}>{r.scheduleRegsLink} <span class="arrow" aria-hidden="true">→</span></a></p>
       <div class="notice warn" data-cancelled hidden><p>{r.form.cancelled}</p></div>
       <noscript><style>[data-register-loading] { display: none !important; } [data-register-closed] { display: grid !important; }</style></noscript>
       <div class="reg-loading" data-register-loading aria-hidden="true"></div>
@@ -69,7 +69,6 @@ const description = r.lead.replace('{link}', r.feesIntroLink);
   /* Reserves the form's space while we ask whether registration is open, so the page below does not jump. */
   .reg-loading { min-height: 70rem; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: linear-gradient(180deg, var(--surface), transparent); }
   .fees-cta { margin-top: var(--space-5); }
-  .reg-links { margin: 0 0 var(--space-4); font-weight: 600; }
   .title { margin-bottom: var(--space-5); }
   .gap { margin-top: var(--space-6); }
   .rules { display: grid; gap: var(--space-3); padding-left: 1.25rem; margin-top: var(--space-4); }

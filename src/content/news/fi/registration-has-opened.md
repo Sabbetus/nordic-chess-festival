@@ -4,7 +4,7 @@ date: 2026-12-01
 summary: "Ilmoittautuminen Nordic Chess Festivaliin 12.–20.6.2027 Kangasalla on nyt auki. Yhdeksänkierroksisessa avoimessa turnauksessa on 10 000 euron taattu palkintopotti, ja vieraina ovat muun muassa Nigel Short ja Eric Rosen."
 ---
 
-Ilmoittautuminen ensimmäiseen Nordic Chess Festivaliin on nyt auki. Festivaali pelataan **12.–20.6.2027** Kangasala Areenalla Kangasalla, aivan Tampereen vieressä.
+[Ilmoittautuminen](/fi/register/) ensimmäiseen Nordic Chess Festivaliin on nyt auki. Festivaali pelataan **12.–20.6.2027** Kangasala Areenalla Kangasalla, aivan Tampereen vieressä.
 
 ## Pääturnaus
 
