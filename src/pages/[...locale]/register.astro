@@ -15,7 +15,7 @@ const [scheduleBefore, scheduleAfter] = r.scheduleIntro.split('{link}');
 ---
 
 <BaseLayout lang={lang} path="/register/" title={r.title} description={description}>
-  <PageHero title={r.title}>{introBefore}<a href="#fees">{r.feesIntroLink}</a>{introAfter}<Fragment slot="more">{scheduleBefore}<a href={localePath(lang, '/main-event/')}>{r.scheduleRegsLink}</a>{scheduleAfter}</Fragment></PageHero>
+  <PageHero title={r.title}>{introBefore}<a href="#fees">{r.feesIntroLink}</a>{introAfter}{" "}{scheduleBefore}<a href={localePath(lang, '/main-event/')}>{r.scheduleRegsLink}</a>{scheduleAfter}</PageHero>
 
   <section class="section" id="register">
     <div class="container narrow-wrap">
