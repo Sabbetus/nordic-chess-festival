@@ -5,21 +5,23 @@ import { messages, type Locale } from '../i18n/utils';
 interface Props { lang: Locale; text?: string }
 const { lang, text } = Astro.props;
 const n = messages[lang].home.newsletter;
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '';
 ---
 
 <section class="section newsletter" id="newsletter">
   <div class="container narrow">
     <h2>{n.title}</h2>
     <p class="lead">{text ?? n.text}</p>
-    <form class="signup" data-newsletter novalidate>
+    <form class="signup" data-newsletter data-sitekey={sitekey} novalidate>
       <label class="sr-only" for="nl-email">{n.emailLabel}</label>
       <input id="nl-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder={n.emailPlaceholder} />
       <!-- Honeypot: invisible to people, filled in by bots. -->
       <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <button class="btn btn-primary" type="submit">{n.cta} <span class="arrow" aria-hidden="true">→</span></button>
+      <div class="turnstile" data-turnstile></div>
       <p class="status" role="status" aria-live="polite" data-status></p>
     </form>
-    <script type="application/json" data-newsletter-ui set:html={JSON.stringify({ sending: n.sending, success: n.success, invalid: n.invalid, error: n.error })} />
+    <script type="application/json" data-newsletter-ui set:html={JSON.stringify({ sending: n.sending, success: n.success, invalid: n.invalid, error: n.error, botCheck: n.botCheck })} />
     <p class="note">{n.note}</p>
     <div class="follow">
       <p class="note">{n.follow}</p>
@@ -34,6 +36,28 @@ const n = messages[lang].home.newsletter;
     const ui = JSON.parse(form.parentElement!.querySelector('[data-newsletter-ui]')!.textContent!);
     const status = form.querySelector<HTMLElement>('[data-status]')!;
     const button = form.querySelector<HTMLButtonElement>('button')!;
+    // Cloudflare Turnstile, as on the registration form: invisible unless the visitor has to do something. Loaded only once the
+    // visitor starts to fill the form in, so pages that nobody subscribes from load nothing extra.
+    let token = '';
+    let loaded = false;
+    const waiters: ((t: string) => void)[] = [];
+    const getToken = () => (token ? Promise.resolve(token) : new Promise<string>((resolve) => { waiters.push(resolve); setTimeout(() => resolve(''), 10_000); }));
+    const loadCheck = () => {
+      const sitekey = form.dataset.sitekey;
+      if (loaded || !sitekey) return;
+      loaded = true;
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.onload = () => (window as any).turnstile.render(form.querySelector('[data-turnstile]'), {
+        sitekey, appearance: 'interaction-only',
+        callback: (t: string) => { token = t; waiters.splice(0).forEach((f) => f(t)); },
+        'expired-callback': () => (token = ''),
+      });
+      document.head.append(s);
+    };
+    form.addEventListener('focusin', loadCheck, { once: true });
+    form.addEventListener('pointerdown', loadCheck, { once: true });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const data = new FormData(form);
@@ -43,15 +67,20 @@ const n = messages[lang].home.newsletter;
       button.disabled = true;
       status.textContent = ui.sending;
       try {
-        const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: data.get('website') }) });
-        if (res.status === 422) throw Object.assign(new Error('invalid'), { invalid: true });
+        loadCheck();
+        const turnstile = form.dataset.sitekey ? await getToken() : '';
+        const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: data.get('website'), turnstile }) });
+        if (res.status === 422) throw Object.assign(new Error('invalid'), { kind: 'invalid' });
+        if (res.status === 400) throw Object.assign(new Error('bot'), { kind: 'botCheck' });
         if (!res.ok) throw new Error('failed');
+        if ((window as any).turnstile && form.dataset.sitekey) { (window as any).turnstile.reset(); token = ''; }
         status.textContent = ui.success;
         form.reset();
       } catch (err) {
-        status.textContent = (err as { invalid?: boolean }).invalid ? ui.invalid : ui.error;
+        status.textContent = ui[(err as { kind?: string }).kind ?? 'error'];
         status.classList.add('bad');
         button.disabled = false;
+        if ((window as any).turnstile && form.dataset.sitekey) { (window as any).turnstile.reset(); token = ''; }
       }
     });
   }
@@ -73,6 +102,7 @@ const n = messages[lang].home.newsletter;
     background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius);
   }
   .signup input[type='email']:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-color: var(--ice); }
+  .signup .turnstile { flex-basis: 100%; display: flex; justify-content: center; }
   .signup .hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
   .signup .status { flex-basis: 100%; min-height: 1.5em; margin: 0; font-size: var(--text-sm); color: var(--ice-bright); }
   .signup .status.bad { color: var(--danger); }

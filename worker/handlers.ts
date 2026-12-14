@@ -151,7 +151,7 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
 
   const text = await request.text();
   if (text.length > 2_000) return json({ error: 'too_large' }, 413);
-  let body: { email?: unknown; website?: unknown } | null;
+  let body: { email?: unknown; website?: unknown; turnstile?: unknown } | null;
   try {
     body = JSON.parse(text);
   } catch {
@@ -160,6 +160,14 @@ export async function handleSubscribe(request: Request, env: Env): Promise<Respo
   if (!body || typeof body !== 'object') return json({ error: 'bad_request' }, 400);
   // Honeypot: bots fill every field. Pretend it worked.
   if (typeof body.website === 'string' && body.website.trim() !== '') return json({ ok: true });
+
+  // Optional bot check: enforced as soon as the Turnstile secret is configured (the same one as for registration).
+  if (env.TURNSTILE_SECRET) {
+    const token = body.turnstile;
+    if (typeof token !== 'string' || !(await verifyTurnstile(token, env.TURNSTILE_SECRET, request.headers.get('cf-connecting-ip'), env.TURNSTILE_API_BASE))) {
+      return json({ error: 'bot_check' }, 400);
+    }
+  }
 
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'validation' }, 422);

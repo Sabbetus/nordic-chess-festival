@@ -11,7 +11,7 @@ MailerLite removes duplicates by email, handles the unsubscribe link and keeps u
 
 1. **MailerLite account**: authenticate the sender domain `nordicchess.fi` (Domains → add the DNS records MailerLite shows in the Cloudflare DNS) and send from `info@nordicchess.fi`.
 2. **Group**: Subscribers → Groups → create "Newsletter". Its id is in the group's URL or in the API (`GET /api/groups`).
-3. **Double opt-in**: turn it on (Account settings → Subscribe settings). Without it anyone can sign someone else's address up through the form. With it, each new address from the form gets a confirmation email first.
+3. **Double opt-in: keep it OFF** (Account settings → Subscribe settings). Subscribers do not confirm anything. Abuse is handled by the bot check instead: the signup form uses the same Cloudflare Turnstile as the registration form (`TURNSTILE_SECRET`, `PUBLIC_TURNSTILE_SITEKEY`) plus a hidden trap field. It loads only when someone starts filling in the form.
 4. **API token**: Integrations → MailerLite API → Generate new token.
 5. **Cloudflare** (Worker → Settings → Variables and secrets):
 
