@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T20:35:00.451Z",
+  "updatedAt": "2026-12-14T21:16:21.782Z",
   "players": [
     {
       "name": "Short, Nigel D",
@@ -84,6 +84,12 @@
       "fed": "FIN",
       "title": "WIM",
       "rating": 2055
+    },
+    {
+      "name": "De Lomas Busquets, Alba",
+      "fed": "ESP",
+      "title": "WCM",
+      "rating": 2033
     },
     {
       "name": "Tuominen, Matias",
