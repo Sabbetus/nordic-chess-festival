@@ -35,3 +35,19 @@ test('the email carries the unsubscribe and view-in-browser tags, and the previe
   assert.ok(!forPreview(html).includes('{$'));
   assert.match(html, /<title>Hello<\/title>/);
 });
+
+test('facts: days to the start and to the end of early bird, players and countries', async () => {
+  const { facts, fillFacts } = await import('../newsletter/build.ts');
+  const f = facts('2026-12-14', [{ fed: 'FIN' }, { fed: 'FIN' }, { fed: 'ESP' }]);
+  assert.deepEqual([f.players, f.countries, f.daysToStart, f.daysToEarlyBird], [3, 2, 180, 76]);
+  assert.equal(f.earlyBirdDate, '28 February 2027');
+  assert.equal(fillFacts('{{players}} players, {{ countries }} countries', f), '3 players, 2 countries');
+  assert.throws(() => fillFacts('{{playres}}', f), /Unknown fact/);
+});
+
+test('stats strip, social buttons and photo captions', () => {
+  const html = renderEmail(issue('```stats\n21 | players\n9 | countries\n```\n\n```social\n```\n\n![Alt](/newsletter/a.jpg "Photo: Someone")'));
+  assert.match(html, /players<\/div>/);
+  assert.match(html, />Instagram<\/a>/);
+  assert.match(html, />Photo: Someone<\/div>/);
+});

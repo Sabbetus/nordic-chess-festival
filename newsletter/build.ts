@@ -8,6 +8,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { marked, type Tokens } from 'marked';
 import { site } from '../src/data/site.ts';
+import { rules } from '../src/data/fees.ts';
+import { schedule } from '../src/data/schedule.ts';
 
 export const SITE = site.url;
 
@@ -26,6 +28,32 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 /** Links and images in the Markdown may be written as /register/ or /newsletter/pic.jpg: emails need full addresses. */
 export const absolute = (url: string) => (url.startsWith('/') && !url.startsWith('//') ? SITE + url : url);
+
+// ---- Facts that every issue can use: write {{players}}, {{countries}}, {{daysToStart}}, {{daysToEarlyBird}} or {{earlyBirdDate}} in the
+// text and the numbers are filled in when the email is built (from the entry list on the Players page and from the fees and schedule data).
+export interface Facts { players: number; countries: number; daysToStart: number; daysToEarlyBird: number; earlyBirdDate: string }
+
+const DAY = 86_400_000;
+const dayNumber = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / DAY;
+
+export function facts(today: string, players: { fed: string }[]): Facts {
+  const start = schedule.find((i) => i.kind === 'round')!.date;
+  return {
+    players: players.length,
+    countries: new Set(players.map((p) => p.fed)).size,
+    daysToStart: dayNumber(start) - dayNumber(today),
+    daysToEarlyBird: dayNumber(rules.earlyBirdDeadline) - dayNumber(today),
+    earlyBirdDate: new Date(rules.earlyBirdDeadline + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+  };
+}
+
+/** Replaces {{name}} with its value. An unknown name is an error, so a typo never reaches the subscribers. */
+export function fillFacts(text: string, f: Facts): string {
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, name: string) => {
+    if (!(name in f)) throw new Error(`Unknown fact {{${name}}}. Known: ${Object.keys(f).join(', ')}.`);
+    return String(f[name as keyof Facts]);
+  });
+}
 
 export interface Issue { title: string; preheader: string; date: string; image: string; imageAlt: string; body: string }
 
@@ -78,9 +106,30 @@ renderer.blockquote = function ({ tokens }) {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;"><tr><td style="padding:4px 0 4px 18px;border-left:3px solid ${C.ice};">${this.parser.parse(tokens)}</td></tr></table>`;
 };
 renderer.hr = () => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0;"><tr><td style="border-top:1px solid ${C.line};font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
-renderer.image = ({ href, text }) =>
-  `<img src="${esc(absolute(href))}" alt="${esc(text)}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:4px;margin:24px 0;">`;
-renderer.code = ({ text }) => `<p style="margin:0 0 18px;font-family:${SANS};font-size:16px;color:${C.muted};">${esc(text)}</p>`;
+// ![Alt text](/newsletter/pic.jpg "Photo: Someone") puts the title under the picture as a caption.
+renderer.image = ({ href, text, title }) =>
+  `<img src="${esc(absolute(href))}" alt="${esc(text)}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:4px;margin:24px 0 ${title ? '8px' : '24px'};">` +
+  (title ? `<div style="margin:0 0 24px;font-family:${SANS};font-size:12px;line-height:1.5;color:${C.muted2};">${esc(title)}</div>` : '');
+renderer.code = ({ text, lang }) => {
+  // ```stats: one "value | label" per line (up to four): the figures strip.
+  if (lang === 'stats') {
+    const cells = text.split('\n').map((l) => l.split('|').map((x) => x.trim())).filter((c) => c[0] && c[1]).slice(0, 4);
+    const w = Math.floor(100 / cells.length);
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px;border:1px solid ${C.line};border-radius:4px;"><tr>` +
+      cells.map(([value, label], i) =>
+        `<td width="${w}%" align="center" bgcolor="${C.card2}" style="background-color:${C.card2};padding:18px 6px;${i ? `border-left:1px solid ${C.line};` : ''}">` +
+        `<div style="font-family:${SERIF};font-size:34px;line-height:1.1;color:${C.ice};">${esc(value)}</div>` +
+        `<div style="margin-top:6px;font-family:${SANS};font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:${C.muted};">${esc(label)}</div></td>`).join('') +
+      `</tr></table>`;
+  }
+  // ```social: a row of buttons to all the festival's channels.
+  if (lang === 'social') {
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr><td style="font-size:0;line-height:0;">` +
+      site.social.map((x) => `<a href="${esc(x.url)}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 16px;border:1px solid ${C.ice};border-radius:4px;font-family:${SANS};font-size:13px;letter-spacing:1px;text-transform:uppercase;color:${C.ice} !important;text-decoration:none;">${esc(x.name)}</a>`).join('') +
+      `</td></tr></table>`;
+  }
+  return `<p style="margin:0 0 18px;font-family:${SANS};font-size:16px;color:${C.muted};">${esc(text)}</p>`;
+};
 renderer.codespan = ({ text }) => esc(text);
 // Raw HTML in the Markdown is shown as text, never run. The one exception is a line break.
 renderer.html = ({ text }) => (/^<br\s*\/?>$/i.test(text.trim()) ? '<br>' : esc(text));
@@ -149,12 +198,20 @@ export function renderEmail(issue: Issue): string {
 }
 
 /** The preview has no MailerLite behind it: its merge tags point nowhere. */
-export const forPreview = (html: string) => html.replaceAll('{$unsubscribe}', '#unsubscribe').replaceAll('{$url}', '#view-in-browser');
+/** Its images come from the local public/newsletter folder, so it works before the pictures are deployed. */
+export const forPreview = (html: string) =>
+  html.replaceAll('{$unsubscribe}', '#unsubscribe').replaceAll('{$url}', '#view-in-browser').replaceAll(`${SITE}/newsletter/`, '../../public/newsletter/');
 
 function main() {
   const file = process.argv[2];
   if (!file) { console.error('Usage: npm run newsletter -- <markdown file>'); process.exit(1); }
   const issue = parseIssue(readFileSync(file, 'utf8'));
+  const today = new Date().toISOString().slice(0, 10);
+  const list = JSON.parse(readFileSync(resolve(import.meta.dirname, '../src/data/registered-players.json'), 'utf8')) as { updatedAt: string; players: { fed: string }[] };
+  const f = facts(today, list.players);
+  for (const k of ['title', 'preheader', 'body'] as const) issue[k] = fillFacts(issue[k], f);
+  console.log(`Facts (${today}, entry list of ${list.updatedAt.slice(0, 10)}): ${JSON.stringify(f)}`);
+  if (f.daysToEarlyBird < 0 && /earlyBird/.test(readFileSync(file, 'utf8'))) console.warn('Warning: the early bird discount has ended; remove the early bird text.');
   const html = renderEmail(issue);
   const out = resolve(import.meta.dirname, 'out');
   mkdirSync(out, { recursive: true });
