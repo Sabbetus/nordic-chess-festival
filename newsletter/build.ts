@@ -16,6 +16,12 @@ const C = { black: '#0a0a0a', card: '#111111', card2: '#181818', ice: '#7ec8e3',
 const SERIF = `'Gilda Display', Georgia, 'Times New Roman', serif`;
 const SANS = `'DM Sans', Arial, Helvetica, sans-serif`;
 
+/**
+ * Gmail's dark mode (the phone app especially) turns a light button with dark text into a dark button with white text. A gradient
+ * background image is left alone by it, so the button keeps the brand colours. The plain background colour stays as the fallback.
+ */
+const KEEP_ICE = `background-image:linear-gradient(${C.ice},${C.ice});`;
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Links and images in the Markdown may be written as /register/ or /newsletter/pic.jpg: emails need full addresses. */
@@ -55,8 +61,8 @@ renderer.paragraph = function ({ tokens }) {
   // A paragraph that holds only a link titled "button" becomes a button: [Register now](/register/ "button")
   if (tokens.length === 1 && tokens[0].type === 'link' && (tokens[0] as Tokens.Link).title === 'button') {
     const l = tokens[0] as Tokens.Link;
-    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td bgcolor="${C.ice}" style="background-color:${C.ice};border-radius:4px;">` +
-      `<a href="${esc(absolute(l.href))}" style="display:inline-block;padding:15px 28px;font-family:${SANS};font-size:13px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:${C.black};text-decoration:none;">${esc(l.text)} &rarr;</a></td></tr></table>`;
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;"><tr><td bgcolor="${C.ice}" style="background-color:${C.ice};${KEEP_ICE}border-radius:4px;">` +
+      `<a href="${esc(absolute(l.href))}" style="display:inline-block;padding:15px 28px;font-family:${SANS};font-size:13px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:${C.black} !important;${KEEP_ICE}text-decoration:none;">${esc(l.text)} &rarr;</a></td></tr></table>`;
   }
   return `<p style="margin:0 0 18px;font-family:${SANS};font-size:16px;line-height:1.7;color:${C.muted};">${inline(tokens, this)}</p>`;
 };
