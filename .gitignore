@@ -7,3 +7,4 @@ dist
 .wrangler
 wrangler.local.jsonc
 .cache
+newsletter/out

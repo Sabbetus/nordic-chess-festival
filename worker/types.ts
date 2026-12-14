@@ -32,6 +32,11 @@ export interface Env {
   TURNSTILE_API_BASE?: string;
   /** Only for tests and local development (a fake Stripe server). */
   STRIPE_API_BASE?: string;
+  /** Newsletter list in MailerLite (docs/newsletter-setup.md). The key is a secret; the group id is not. */
+  MAILERLITE_API_KEY?: string;
+  MAILERLITE_GROUP_ID?: string;
+  /** Only for tests and local development. */
+  MAILERLITE_API_BASE?: string;
   /** Social media posting (docs/social-setup.md). Secrets, except the page id. SOCIAL_TOKEN: at least 32 random characters, protects /api/social/*. */
   SOCIAL_TOKEN?: string;
   META_APP_ID?: string;

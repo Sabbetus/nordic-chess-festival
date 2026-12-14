@@ -1,8 +1,9 @@
 import { helsinkiToday, quote, validateRegistration, type RegistrationInput } from '../src/lib/registration.ts';
 import {
-  applyRefund, attachSession, deleteRegistration, deleteStalePending, findDuplicate, insertRegistration, listRegistrations, markPaid, updateReview,
+  applyRefund, attachSession, deleteRegistration, deleteStalePending, emailForSession, findDuplicate, insertRegistration, listRegistrations, markPaid, updateReview,
   type RegistrationRow,
 } from './db.ts';
+import { addSubscriber, newsletterConfigured, syncRegistrant } from './mailerlite.ts';
 import { buildSessionParams, createCheckoutSession, safeEqual, verifyStripeSignature } from './stripe.ts';
 import { isBlockedFederation } from '../src/data/federations.ts';
 import { fideListInfo, lookupFide } from './fide.ts';
@@ -122,7 +123,10 @@ export async function handleRegister(request: Request, env: Env, now: Date = new
     refunded_cents: 0, review_status: 'accepted', note: fideNote, accepted_terms_at: iso,
   };
   await insertRegistration(env.DB, row);
-  if (q.free) return json({ ok: true, free: true, id });
+  if (q.free) {
+    await syncRegistrant(env, reg.email);
+    return json({ ok: true, free: true, id });
+  }
 
   try {
     const origin = new URL(request.url).origin;
@@ -134,6 +138,39 @@ export async function handleRegister(request: Request, env: Env, now: Date = new
     await deleteRegistration(env.DB, id);
     return json({ error: 'payment_unavailable' }, 502);
   }
+}
+
+/** POST /api/subscribe: the newsletter signup form on the site. Adds the address to the MailerLite list. */
+export async function handleSubscribe(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (!newsletterConfigured(env)) return json({ error: 'unavailable' }, 503);
+
+  // Only our own pages may submit (browsers always send Origin on cross-site POSTs).
+  const origin = request.headers.get('origin');
+  if (origin && origin !== new URL(request.url).origin) return json({ error: 'forbidden' }, 403);
+
+  const text = await request.text();
+  if (text.length > 2_000) return json({ error: 'too_large' }, 413);
+  let body: { email?: unknown; website?: unknown } | null;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return json({ error: 'bad_request' }, 400);
+  }
+  if (!body || typeof body !== 'object') return json({ error: 'bad_request' }, 400);
+  // Honeypot: bots fill every field. Pretend it worked.
+  if (typeof body.website === 'string' && body.website.trim() !== '') return json({ ok: true });
+
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'validation' }, 422);
+  try {
+    await addSubscriber(env, email);
+  } catch (e) {
+    console.error('Newsletter signup failed:', (e as Error).message);
+    return json({ error: 'unavailable' }, 502);
+  }
+  // The same answer whether or not the address was already on the list.
+  return json({ ok: true });
 }
 
 /** POST /api/stripe/webhook: Stripe tells us a payment succeeded or was refunded. */
@@ -158,7 +195,9 @@ export async function handleStripeWebhook(request: Request, env: Env, now: Date 
     case 'checkout.session.async_payment_succeeded':
       // Delayed payment methods complete the session as "unpaid" and succeed later.
       if (object.payment_status === 'paid' && typeof object.id === 'string') {
-        await markPaid(env.DB, object.id, typeof object.payment_intent === 'string' ? object.payment_intent : null, now.toISOString());
+        const first = await markPaid(env.DB, object.id, typeof object.payment_intent === 'string' ? object.payment_intent : null, now.toISOString());
+        // A registration is real once it is paid: only then does the person join the newsletter list.
+        if (first) await syncRegistrant(env, await emailForSession(env.DB, object.id));
       }
       break;
     case 'charge.refunded':
