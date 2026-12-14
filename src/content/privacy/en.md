@@ -1,6 +1,6 @@
 ---
 title: Privacy policy
-updated: '2026-11-16'
+updated: '2026-12-14'
 draft: false
 ---
 
@@ -30,7 +30,9 @@ We do **not** receive or store your card details. Payments are handled by an ext
 - **Taking payments and keeping accounts**. Basis: contract and our legal obligations under Finnish accounting law.
 - **Publishing the player list and results.** Basis: legitimate interest and the nature of an official rated tournament; see below.
 
-We do not use your data for marketing unless you separately subscribe to the newsletter, and we do not sell it.
+- **Sending tournament updates and the newsletter** (in English) to the email address you give when you register or sign up for updates. Basis: our legitimate interest in keeping registered players informed about the event they entered, and your consent when you sign up through the form. Every email has an unsubscribe link, and unsubscribing stops them at any time.
+
+We do not use your data for any other marketing, and we do not sell it.
 
 ## Website visitor statistics
 
@@ -50,13 +52,14 @@ We use the following kinds of service providers and recipients:
 - **IT service providers** for hosting this website, protecting it against abuse (including a bot check on the registration form), storing the registration data and providing the visitor statistics described above.
 - **Tournament management software**, used by the organisers and arbiters, and **an online results service** where results are published (chess-results.com).
 - **FIDE and the Finnish Chess Federation**, for rating and result reporting.
-- **A newsletter service provider**, only if you subscribe to the newsletter.
+- **A newsletter service provider**, which stores the email addresses of subscribers and registrants and sends the newsletter on our behalf.
 
 Some of them process data on our behalf. Others, such as the payment provider, are responsible for their own processing of your payment data. Some providers are located outside the EU/EEA, in particular in the United States. In that case the transfer relies on safeguards required by the GDPR, such as the EU–US Data Privacy Framework or standard contractual clauses. On request we tell you which specific providers hold your data.
 
 ## How long we keep it
 
 - Registration details: until 12 months after the festival, then deleted or anonymised.
+- Newsletter subscription: until you unsubscribe.
 - Accounting records (payment amounts and receipts): 6 years after the end of the financial year, as required by law.
 - Published results and ratings remain public in the archives of chess-results.com, FIDE and the Finnish Chess Federation.
 

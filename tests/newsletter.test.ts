@@ -32,6 +32,9 @@ beforeEach(() => {
       calls.push({ url: String(url), auth: new Headers(init?.headers).get('authorization'), body: JSON.parse(String(init?.body)) });
       return new Response('{}', { status: mailerliteStatus });
     }
+    if (String(url).includes('/turnstile/v0/siteverify')) {
+      return new Response(JSON.stringify({ success: new URLSearchParams(String(init?.body)).get('response') === 'good-token' }), { status: 200 });
+    }
     // Stripe: a checkout session.
     return new Response(JSON.stringify({ id: 'cs_test_1', url: 'https://checkout.stripe.test/pay/cs_test_1' }), { status: 200 });
   }) as typeof fetch;
@@ -103,4 +106,13 @@ test('without MailerLite configured, registration is unaffected', async () => {
   const bare: Env = { ...env, MAILERLITE_API_KEY: undefined, MAILERLITE_GROUP_ID: undefined };
   assert.equal((await handleRegister(post('/api/register', person({ fideId: '700001' })), bare, NOW)).status, 200);
   assert.equal(calls.length, 0);
+});
+
+test('with the bot check on, a signup needs a valid Turnstile token', async () => {
+  const guarded: Env = { ...env, TURNSTILE_SECRET: 'ts-secret', TURNSTILE_API_BASE: 'https://turnstile.test' };
+  assert.equal((await handleSubscribe(post('/api/subscribe', { email: 'a@b.fi' }), guarded)).status, 400);
+  assert.equal((await handleSubscribe(post('/api/subscribe', { email: 'a@b.fi', turnstile: 'bad-token' }), guarded)).status, 400);
+  assert.equal(calls.length, 0);
+  assert.equal((await handleSubscribe(post('/api/subscribe', { email: 'a@b.fi', turnstile: 'good-token' }), guarded)).status, 200);
+  assert.equal(calls.length, 1);
 });

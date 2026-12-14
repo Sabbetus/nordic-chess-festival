@@ -1,6 +1,6 @@
 ---
 title: Tietosuojaseloste
-updated: '2026-11-16'
+updated: '2026-12-14'
 draft: false
 ---
 
@@ -30,7 +30,9 @@ Emme vastaanota emmekä tallenna korttitietojasi. Maksut käsittelee ulkopuoline
 - **Maksujen vastaanotto ja kirjanpito.** Peruste: sopimus ja kirjanpitolain mukaiset velvoitteemme.
 - **Pelaajaluettelon ja tulosten julkaiseminen.** Peruste: oikeutettu etu ja vahvuuslukuun vaikuttavan turnauksen luonne; katso alla.
 
-Emme käytä tietojasi markkinointiin, ellet erikseen tilaa uutiskirjettä, emmekä myy tietoja eteenpäin.
+- **Turnausviestien ja uutiskirjeen lähettäminen** (englanniksi) sähköpostiosoitteeseen, jonka annat rekisteröityessäsi tai tilatessasi tiedotteita. Peruste: oikeutettu etumme pitää rekisteröityneet pelaajat ajan tasalla turnauksesta, johon he ovat ilmoittautuneet, sekä suostumuksesi, kun tilaat lomakkeella. Jokaisessa viestissä on peruutuslinkki, ja tilauksen voi perua milloin tahansa.
+
+Emme käytä tietojasi muuhun markkinointiin emmekä myy tietoja eteenpäin.
 
 ## Sivuston kävijätilastot
 
@@ -50,13 +52,14 @@ Käytämme seuraavia palveluntarjoajia ja tietojen vastaanottajia:
 - **IT-palveluntarjoajat** tämän sivuston ylläpitoa, sen suojaamista väärinkäytöksiltä (mukaan lukien rekisteröitymislomakkeen robottitarkistus), rekisteröitymistietojen tallennusta ja edellä kuvattuja kävijätilastoja varten.
 - **Turnauksenhallintaohjelmisto**, jota järjestäjät ja tuomarit käyttävät, sekä **verkossa toimiva tulospalvelu**, jossa tulokset julkaistaan (chess-results.com).
 - **FIDE ja Suomen Shakkiliitto** vahvuuslukujen ja tulosten raportointia varten.
-- **Uutiskirjepalvelun tarjoaja**, vain jos tilaat uutiskirjeen.
+- **Uutiskirjepalvelun tarjoaja**, joka tallentaa tilaajien ja rekisteröityneiden sähköpostiosoitteet ja lähettää uutiskirjeen puolestamme.
 
 Osa palveluntarjoajista käsittelee tietoja puolestamme. Osa, kuten maksupalvelun tarjoaja, vastaa itse maksutietojesi käsittelystä. Osa palveluntarjoajista sijaitsee EU:n/ETA:n ulkopuolella, erityisesti Yhdysvalloissa. Tällöin siirrot perustuvat GDPR:n edellyttämiin suojatoimiin, kuten EU–USA-tietosuojakehykseen (Data Privacy Framework) tai vakiosopimuslausekkeisiin. Pyynnöstä kerromme, mitkä palveluntarjoajat käsittelevät tietojasi.
 
 ## Kuinka kauan tietoja säilytetään
 
 - Rekisteröitymistiedot: 12 kuukautta festivaalin jälkeen, minkä jälkeen ne poistetaan tai anonymisoidaan.
+- Uutiskirjeen tilaus: kunnes perut tilauksen.
 - Kirjanpitoaineisto (maksusummat ja tositteet): 6 vuotta tilikauden päättymisestä lain edellyttämällä tavalla.
 - Julkaistut tulokset ja vahvuusluvut säilyvät julkisina chess-results.comin, FIDEn ja Suomen Shakkiliiton arkistoissa.
 
