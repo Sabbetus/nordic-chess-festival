@@ -69,6 +69,12 @@ export async function markPaid(db: D1Like, sessionId: string, paymentIntent: str
   return true;
 }
 
+/** The email of the registration a Stripe session belongs to (for the newsletter sync). */
+export async function emailForSession(db: D1Like, sessionId: string): Promise<string | null> {
+  const row = await db.prepare('SELECT email FROM registrations WHERE stripe_session_id = ?').bind(sessionId).first<{ email: string }>();
+  return row?.email ?? null;
+}
+
 export async function applyRefund(db: D1Like, paymentIntent: string, refundedCents: number, totalCents: number): Promise<void> {
   const status = refundedCents >= totalCents ? 'refunded' : refundedCents > 0 ? 'partially_refunded' : 'paid';
   await db

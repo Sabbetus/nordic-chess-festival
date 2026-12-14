@@ -1,4 +1,4 @@
-import { purgeStalePending, handleAdmin, handleSocial, handleFideLookup, handleHealth, handleRegister, handleStripeWebhook, json } from './handlers.ts';
+import { purgeStalePending, handleAdmin, handleSocial, handleFideLookup, handleHealth, handleRegister, handleStripeWebhook, handleSubscribe, json } from './handlers.ts';
 import type { Env } from './types.ts';
 import { runDaily } from './social/run.ts';
 import { scan as redditScan } from './social/reddit.ts';
@@ -15,6 +15,7 @@ export default {
     if (pathname === '/api/health') return handleHealth(env);
     if (pathname.startsWith('/api/fide/')) return handleFideLookup(request, env);
     if (pathname === '/api/register') return handleRegister(request, env);
+    if (pathname === '/api/subscribe') return handleSubscribe(request, env);
     if (pathname === '/api/stripe/webhook') return handleStripeWebhook(request, env);
     if (pathname.startsWith('/api/admin/')) return handleAdmin(request, env);
     if (pathname === '/api/social' || pathname.startsWith('/api/social/')) return handleSocial(request, env);

@@ -16,7 +16,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test \"tests/**/*.test.ts\"",
-    "check:fi": "python3 scripts/check-finnish.py"
+    "check:fi": "python3 scripts/check-finnish.py",
+    "newsletter": "node newsletter/build.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.5",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "marked": "^18.4.1",
     "typescript": "^6.0.3"
   }
 }

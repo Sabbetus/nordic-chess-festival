@@ -1,6 +1,5 @@
 ---
 import SocialLinks from './SocialLinks.astro';
-import { site } from '../data/site';
 import { messages, type Locale } from '../i18n/utils';
 
 interface Props { lang: Locale; text?: string }
@@ -12,9 +11,15 @@ const n = messages[lang].home.newsletter;
   <div class="container narrow">
     <h2>{n.title}</h2>
     <p class="lead">{text ?? n.text}</p>
-    <p class="btn-row">
-      <a class="btn btn-primary" href={site.newsletterUrl} target="_blank" rel="noopener">{n.cta} <span class="arrow" aria-hidden="true">→</span></a>
-    </p>
+    <form class="signup" data-newsletter novalidate>
+      <label class="sr-only" for="nl-email">{n.emailLabel}</label>
+      <input id="nl-email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder={n.emailPlaceholder} />
+      <!-- Honeypot: invisible to people, filled in by bots. -->
+      <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn btn-primary" type="submit">{n.cta} <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="status" role="status" aria-live="polite" data-status></p>
+    </form>
+    <script type="application/json" data-newsletter-ui set:html={JSON.stringify({ sending: n.sending, success: n.success, invalid: n.invalid, error: n.error })} />
     <p class="note">{n.note}</p>
     <div class="follow">
       <p class="note">{n.follow}</p>
@@ -22,6 +27,35 @@ const n = messages[lang].home.newsletter;
     </div>
   </div>
 </section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-newsletter]');
+  if (form) {
+    const ui = JSON.parse(form.parentElement!.querySelector('[data-newsletter-ui]')!.textContent!);
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('button')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const email = String(data.get('email') ?? '').trim();
+      status.classList.remove('bad');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { status.textContent = ui.invalid; status.classList.add('bad'); return; }
+      button.disabled = true;
+      status.textContent = ui.sending;
+      try {
+        const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, website: data.get('website') }) });
+        if (res.status === 422) throw Object.assign(new Error('invalid'), { invalid: true });
+        if (!res.ok) throw new Error('failed');
+        status.textContent = ui.success;
+        form.reset();
+      } catch (err) {
+        status.textContent = (err as { invalid?: boolean }).invalid ? ui.invalid : ui.error;
+        status.classList.add('bad');
+        button.disabled = false;
+      }
+    });
+  }
+</script>
 
 <style>
   .newsletter { position: relative; overflow: hidden; text-align: center; border-top: 1px solid var(--line); }
@@ -33,6 +67,16 @@ const n = messages[lang].home.newsletter;
   .newsletter h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
   .newsletter .lead { margin-inline: auto; }
   .newsletter .btn-row { justify-content: center; }
+  .signup { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); width: min(100%, 34rem); }
+  .signup input[type='email'] {
+    flex: 1 1 14rem; min-width: 0; padding: 0.9rem 1.1rem; font: inherit; color: var(--white);
+    background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius);
+  }
+  .signup input[type='email']:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; border-color: var(--ice); }
+  .signup .hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+  .signup .status { flex-basis: 100%; min-height: 1.5em; margin: 0; font-size: var(--text-sm); color: var(--ice-bright); }
+  .signup .status.bad { color: var(--danger); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .follow { display: grid; justify-items: center; gap: var(--space-3); margin-top: var(--space-3); }
   .follow :global(.social) { justify-content: center; }
   .note { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted-2); }

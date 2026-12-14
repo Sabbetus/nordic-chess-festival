@@ -3,9 +3,6 @@ export const site = {
   email: 'info@nordicchess.fi',
   organiser: 'Nordic Chess Festival ry',
   businessId: '3610201-7',
-  // Interim newsletter signup. Replace when a proper mailing list provider is chosen.
-  newsletterUrl:
-    'https://docs.google.com/forms/d/e/1FAIpQLSc2lMLuaor4bIIDlV-7nadU3bqa1wGkDUoC3rNvhu9o2xZ1Gg/viewform',
   // The Main Event on chess-results.com.
   chessResultsUrl: 'https://s3.chess-results.com/tnr1555161.aspx' as string | null,
   // Social media profiles: shown in the footer, the newsletter band, the contact page and the registration confirmation,
