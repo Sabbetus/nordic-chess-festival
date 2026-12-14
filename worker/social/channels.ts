@@ -35,12 +35,14 @@ async function instagram(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'facebook_page'); const ig = await getToken(env.DB!, 'instagram_id');
   if (!token || !ig) throw new ApiError('not set up (run setup)');
   const c = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.image, caption: post.instagram, alt_text: post.alt, access_token: token.value }));
-  for (let i = 0; i < timing.tries; i++) {
+  let ready = false;
+  for (let i = 0; i < timing.tries && !ready; i++) {
     const s = await api(`${GRAPH}/${c.id}?${new URLSearchParams({ fields: 'status_code', access_token: token.value })}`);
-    if (s.status_code === 'FINISHED') break;
+    if (s.status_code === 'FINISHED') { ready = true; continue; }
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new ApiError(`Instagram could not process the picture (${s.status_code})`);
     await sleep(timing.poll);
   }
+  if (!ready) throw new ApiError('Instagram did not finish processing the picture in time (not published)');
   const r = await api(`${GRAPH}/${ig.value}/media_publish`, form({ creation_id: c.id, access_token: token.value }));
   // The story (disappears after 24 hours). The feed post is already out, so a story failure is reported but does not fail the channel.
   try { return `${r.id}, story ${await instagramStory(env, post)}`; } catch (e) { return `${r.id}, story FAILED: ${(e as Error).message}`; }
@@ -51,12 +53,14 @@ export async function instagramStory(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'facebook_page'); const ig = await getToken(env.DB!, 'instagram_id');
   if (!token || !ig) throw new ApiError('not set up (run setup)');
   const sc = await api(`${GRAPH}/${ig.value}/media`, form({ image_url: post.story, media_type: 'STORIES', access_token: token.value }));
-  for (let i = 0; i < timing.tries; i++) {
+  let ready = false;
+  for (let i = 0; i < timing.tries && !ready; i++) {
     const s = await api(`${GRAPH}/${sc.id}?${new URLSearchParams({ fields: 'status_code', access_token: token.value })}`);
-    if (s.status_code === 'FINISHED') break;
+    if (s.status_code === 'FINISHED') { ready = true; continue; }
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new ApiError(`Instagram could not process the story (${s.status_code})`);
     await sleep(timing.poll);
   }
+  if (!ready) throw new ApiError('Instagram did not finish processing the story in time (not published)');
   const sr = await api(`${GRAPH}/${ig.value}/media_publish`, form({ creation_id: sc.id, access_token: token.value }));
   return String(sr.id);
 }
@@ -65,12 +69,14 @@ async function threads(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'threads'); const user = await getToken(env.DB!, 'threads_id');
   if (!token || !user) throw new ApiError('not set up (run setup)');
   const c = await api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'IMAGE', image_url: post.image, text: post.threads, alt_text: post.alt, topic_tag: THREADS_TOPIC, access_token: token.value }));
-  for (let i = 0; i < timing.tries; i++) {
+  let ready = false;
+  for (let i = 0; i < timing.tries && !ready; i++) {
     const s = await api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`);
-    if (s.status === 'FINISHED') break;
+    if (s.status === 'FINISHED') { ready = true; continue; }
     if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new ApiError(`Threads could not process the post (${s.status}${s.error_message ? `: ${s.error_message}` : ''})`);
     await sleep(timing.poll);
   }
+  if (!ready) throw new ApiError('Threads did not finish processing the post in time (not published)');
   const r = await api(`${THREADS}/v1.0/${user.value}/threads_publish`, form({ creation_id: c.id, access_token: token.value }));
   return String(r.id);
 }
