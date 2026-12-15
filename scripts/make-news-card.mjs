@@ -41,13 +41,13 @@ h1{font-family:'Gilda Display',serif;font-weight:400;font-size:var(--h1);line-he
 .second{font-size:var(--sec);line-height:1.3;color:#d6d6d6;max-width:860px}
 .cta{position:absolute;left:64px;right:64px;bottom:var(--bottom)}
 .rule{height:2px;background:rgba(126,200,227,.5);margin-bottom:34px}
-.read{font-weight:500;font-size:44px;color:#7ec8e3;margin-bottom:12px}
+.read{font-weight:500;font-size:44px;color:#f4f4f4;margin-bottom:12px}.read b{font-weight:500;color:#7ec8e3}
 .where{font-size:30px;color:#bdbdbd}
 `;
 const html = (h, top, mt, bottom, ph) => `<!doctype html><meta charset=utf-8><style>${css}:root{--h:${h}px;--top:${top}px;--mt:${mt}px;--bottom:${bottom}px;--ph:${ph}px;--h1:${photo ? 84 : 112}px;--sec:${photo ? 38 : 46}px}${photo ? `.pic{background-image:url(${photo});background-position:${pos}}` : ''}</style>
 <div class=top><div class=brand>Nordic <b>Chess</b> Festival</div><div class=date>12–20 June 2027</div></div>
 <div class=main>${photo ? '<div class=pic><div class=kicker>News</div></div>' : '<div class=kicker>News</div>'}<h1>${esc(headline)}</h1>${second ? `<div class=second>${esc(second)}</div>` : ''}</div>
-<div class=cta><div class=rule></div><div class=read>Read the article: link in bio</div><div class=where>nordicchess.fi · Kangasala, Finland</div></div>`;
+<div class=cta><div class=rule></div><div class=read>Read the article: <b>link in bio</b></div><div class=where>nordicchess.fi · Kangasala, Finland</div></div>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
