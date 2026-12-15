@@ -15,6 +15,7 @@ photoCredit: "Courtesy of Alba de Lomas"
 photoPosition: "50% 20%"
 socialCropY: 0.09
 order: 6.5
+socialSkip: true # already introduced in the news post; remove this line to include her in the next round of introductions
 tagline:
   en: Catalan champion, WCM and chess content creator
   fi: Katalonian mestari, NCM ja shakin sisällöntuottaja
