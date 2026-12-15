@@ -29,7 +29,7 @@ The Nordic Chess Festival has its own channels now. Follow us wherever you spend
 ```social
 ```
 
-A festival this new grows by word of mouth. If you see something you like, **share it in your favourite place**: a repost, a tag or a message to a chess friend helps more than you might think. And if you know someone who would love a nine-day chess festival in Finland, send them to [nordicchess.fi](/).
+A festival this new grows by word of mouth. If you see something interesting, **share it in your favourite place**: a repost, a tag or a message to a chess friend helps more than you might think. And if you know someone who would love a nine-day chess festival in Finland, send them to [nordicchess.fi](/).
 
 ---
 

@@ -22,4 +22,4 @@ Read more about her on her [guest profile](/guests/alba-de-lomas-busquets/).
 
 The Nordic Chess Festival has its own channels now: [Facebook](https://www.facebook.com/profile.php?id=61597144293722), [Instagram](https://www.instagram.com/nordicchess/), [X](https://x.com/nordicchessfest), [Threads](https://www.threads.com/@nordicchess) and [LinkedIn](https://www.linkedin.com/company/nordic-chess-festival). Follow us wherever you spend your time for news, guest announcements and updates from the road to Kangasala.
 
-A festival this new grows by word of mouth. If you see something you like, **share it in your favourite place**: a repost, a tag or a message to a chess friend helps more than you might think. And if you know someone who would love a nine-day chess festival in Finland, tell them about it.
+A festival this new grows by word of mouth. If you see something interesting, **share it in your favourite place**: a repost, a tag or a message to a chess friend helps more than you might think. And if you know someone who would love a nine-day chess festival in Finland, tell them about it.
