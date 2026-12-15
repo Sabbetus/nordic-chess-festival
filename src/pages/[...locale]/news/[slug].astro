@@ -23,7 +23,8 @@ const slug = entry.id.split("/")[1];
 // Shared with a guest's picture (the 1.91:1 crop made for the guest pages) or, by default, the festival banner.
 const guestId = entry.data.shareGuest;
 const guest = guestId ? (await getCollection("guests")).find((g) => g.id === guestId) : undefined;
-const shareImage = guest ? `/og/guests/${guest.id}.jpg` : undefined;
+const shareWidth = guest?.data.photo ? Math.min(guest.data.photo.width, 1200) : undefined;
+const shareImage = guest?.data.photo ? `/og/guests/${guest.id}.jpg` : undefined;
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "NewsArticle",
@@ -37,7 +38,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout lang={lang} path={`/news/${slug}/`} title={entry.data.title} description={entry.data.summary} jsonLd={entry.data.placeholder ? undefined : jsonLd} noindex={entry.data.placeholder} image={shareImage} imageWidth={shareImage ? 1200 : undefined} imageHeight={shareImage ? 628 : undefined} imageAlt={guest?.data.name}>
+<BaseLayout lang={lang} path={`/news/${slug}/`} title={entry.data.title} description={entry.data.summary} jsonLd={entry.data.placeholder ? undefined : jsonLd} noindex={entry.data.placeholder} image={shareImage} imageWidth={shareWidth} imageHeight={shareWidth ? Math.round(shareWidth / 1.91) : undefined} imageAlt={guest?.data.name}>
   <article class="section article">
     <div class="container narrow">
       <a class="back" href={localePath(lang, "/news/")}>← {m.news.allNews}</a>
