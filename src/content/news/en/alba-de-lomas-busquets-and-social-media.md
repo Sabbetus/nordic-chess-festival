@@ -8,7 +8,7 @@ The first Nordic Chess Festival is played on **12–20 June 2027** at Kangasala 
 
 ## A new guest: WCM Alba de Lomas Busquets
 
-We are happy to welcome **Alba de Lomas Busquets** to the festival as a guest player. She is a Woman Candidate Master from Argentona, near Barcelona, and the chess champion of Catalonia.
+Welcome **Alba de Lomas Busquets**. She is a Woman Candidate Master from Argentona, near Barcelona, and the chess champion of Catalonia.
 
 ![Alba de Lomas Busquets smiling at the camera while moving a white king on the board](/newsletter/alba-de-lomas.jpg)
 
