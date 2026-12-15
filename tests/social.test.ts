@@ -303,3 +303,10 @@ test('a one-off announcement posts once per channel, leaves the guest cycle alon
   const again = await announce(env, TEN, a);
   assert.deepEqual(again.results?.map((x) => x.status), ['skipped', 'skipped', 'skipped']);
 });
+
+test('the Facebook story of an announcement can be published on its own', async () => {
+  await tokens();
+  const id = await facebookStory(env, { ...buildPost(GUESTS[0]), story: 'https://nordicchess.fi/social/news/x-story-fb.jpg' });
+  assert.equal(id, 'fbstory_1');
+  assert.match(calls.find((c) => c.url.includes('/photos'))!.body, /x-story-fb\.jpg/);
+});

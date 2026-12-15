@@ -1,6 +1,7 @@
 // Makes the pictures for a news post on Instagram: typography only (no guest photo), so it cannot be mistaken for a guest introduction.
 //   public/social/news/<slug>.jpg         1080×1350 feed picture
-//   public/social/news/<slug>-story.jpg   1080×1920 story picture
+//   public/social/news/<slug>-story.jpg   1080×1920 Instagram story picture
+//   public/social/news/<slug>-story-fb.jpg 1080×1920 Facebook story picture: points to the post in the main feed instead of the bio link (a story cannot carry a link)
 // Usage: node scripts/make-news-card.mjs <slug> "<headline>" "<second line>" [guest-slug]   (a guest slug adds that guest's photo in a framed panel)
 // Needs Playwright with Chromium (run by hand, like make-social-cards.mjs).
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -44,16 +45,17 @@ h1{font-family:'Gilda Display',serif;font-weight:400;font-size:var(--h1);line-he
 .read{font-weight:400;font-size:44px;color:#f4f4f4;margin-bottom:12px}.read b{font-weight:500;color:#7ec8e3}
 .where{font-size:30px;color:#bdbdbd}
 `;
-const html = (h, top, mt, bottom, ph) => `<!doctype html><meta charset=utf-8><style>${css}:root{--h:${h}px;--top:${top}px;--mt:${mt}px;--bottom:${bottom}px;--ph:${ph}px;--h1:${photo ? 84 : 112}px;--sec:${photo ? 38 : 46}px}${photo ? `.pic{background-image:url(${photo});background-position:${pos}}` : ''}</style>
+const html = (h, top, mt, bottom, ph, cta) => `<!doctype html><meta charset=utf-8><style>${css}:root{--h:${h}px;--top:${top}px;--mt:${mt}px;--bottom:${bottom}px;--ph:${ph}px;--h1:${photo ? 84 : 112}px;--sec:${photo ? 38 : 46}px}${photo ? `.pic{background-image:url(${photo});background-position:${pos}}` : ''}</style>
 <div class=top><div class=brand>Nordic <b>Chess</b> Festival</div><div class=date>12–20 June 2027</div></div>
 <div class=main>${photo ? '<div class=pic><div class=kicker>News</div></div>' : '<div class=kicker>News</div>'}<h1>${esc(headline)}</h1>${second ? `<div class=second>${esc(second)}</div>` : ''}</div>
-<div class=cta><div class=rule></div><div class=read>Read the article: <b>link in bio</b></div><div class=where>nordicchess.fi · Kangasala, Finland</div></div>`;
+<div class=cta><div class=rule></div><div class=read>${cta}</div><div class=where>nordicchess.fi · Kangasala, Finland</div></div>`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-for (const [name, h, top, mt, bottom, ph] of [[`${slug}.jpg`, 1350, 54, 150, 64, 480], [`${slug}-story.jpg`, 1920, 260, 350, 330, 640]]) {
+const BIO = 'Read the article: <b>link in bio</b>';
+for (const [name, h, top, mt, bottom, ph, cta] of [[`${slug}.jpg`, 1350, 54, 150, 64, 480, BIO], [`${slug}-story.jpg`, 1920, 260, 350, 330, 640, BIO], [`${slug}-story-fb.jpg`, 1920, 260, 350, 330, 640, 'Read the article: <b>see our latest post</b>']]) {
   await page.setViewportSize({ width: 1080, height: h });
-  await page.setContent(html(h, top, mt, bottom, ph));
+  await page.setContent(html(h, top, mt, bottom, ph, cta));
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(out, name), type: 'jpeg', quality: 90 });
   console.log('made', name);

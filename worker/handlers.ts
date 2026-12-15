@@ -8,7 +8,7 @@ import { buildSessionParams, createCheckoutSession, safeEqual, verifyStripeSigna
 import { isBlockedFederation } from '../src/data/federations.ts';
 import { fideListInfo, lookupFide } from './fide.ts';
 import type { Env } from './types.ts';
-import { CHANNELS, setState } from './social/store.ts';
+import { CHANNELS, log, setState } from './social/store.ts';
 import { ApiError, setupTokens, xAuthorize, xConnect } from './social/tokens.ts';
 import { announce, loadGuests, runDaily, status as socialStatus } from './social/run.ts';
 import { buildPost } from './social/text.ts';
@@ -335,6 +335,21 @@ export async function handleSocial(request: Request, env: Env): Promise<Response
     if (!b || !/^[a-z0-9-]{3,80}$/.test(str('slug')) || !ownPic(str('image')) || (str('story') && !ownPic(str('story'))) || !ownPic(str('link')) || !str('long') || !str('instagram') || !str('threads') || str('threads').length > 500
       || !channels.length || !channels.every((c) => ['facebook', 'instagram', 'threads'].includes(c))) return json({ error: 'bad_request' }, 400);
     return json(await announce(env, now, { slug: str('slug'), image: str('image'), story: str('story') || undefined, alt: str('alt'), long: str('long'), instagram: str('instagram'), threads: str('threads'), link: str('link'), channels: channels as never, again: b.again === true }));
+  }
+  if (url.pathname === '/api/social/announce-story') {
+    // Only a story, for a one-off announcement: { channel: instagram|facebook, story: public picture address }. Logged as slug "story:<file>".
+    const b = (await request.json().catch(() => null)) as { channel?: string; story?: string } | null;
+    if (!b || !['instagram', 'facebook'].includes(b.channel ?? '') || !/^https:\/\/nordicchess\.fi\/social\/[\w./-]+\.jpg$/.test(b.story ?? '')) return json({ error: 'bad_request' }, 400);
+    const post = { slug: 'story', name: 'story', image: b.story!, story: b.story!, alt: '', long: '', instagram: '', threads: '', x: '' };
+    try {
+      const id = await (b.channel === 'facebook' ? facebookStory : instagramStory)(env, post);
+      await log(env.DB!, now, `story:${b.story!.split('/').pop()}`, b.channel!, 'ok', id);
+      return json({ channel: b.channel, story: id });
+    } catch (e) {
+      await log(env.DB!, now, `story:${b.story!.split('/').pop()}`, b.channel!, 'error', (e as Error).message);
+      if (e instanceof ApiError) return json({ error: e.message }, 400);
+      throw e;
+    }
   }
   if (url.pathname === '/api/social/story') {
     // Only the story of one guest on one channel, instagram (default) or facebook, for a guest whose feed post is already out. Does not move the cycle.
