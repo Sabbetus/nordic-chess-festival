@@ -41,7 +41,7 @@ h1{font-family:'Gilda Display',serif;font-weight:400;font-size:var(--h1);line-he
 .second{font-size:var(--sec);line-height:1.3;color:#d6d6d6;max-width:860px}
 .cta{position:absolute;left:64px;right:64px;bottom:var(--bottom)}
 .rule{height:2px;background:rgba(126,200,227,.5);margin-bottom:34px}
-.read{font-weight:500;font-size:44px;color:#f4f4f4;margin-bottom:12px}.read b{font-weight:500;color:#7ec8e3}
+.read{font-weight:400;font-size:44px;color:#f4f4f4;margin-bottom:12px}.read b{font-weight:500;color:#7ec8e3}
 .where{font-size:30px;color:#bdbdbd}
 `;
 const html = (h, top, mt, bottom, ph) => `<!doctype html><meta charset=utf-8><style>${css}:root{--h:${h}px;--top:${top}px;--mt:${mt}px;--bottom:${bottom}px;--ph:${ph}px;--h1:${photo ? 84 : 112}px;--sec:${photo ? 38 : 46}px}${photo ? `.pic{background-image:url(${photo});background-position:${pos}}` : ''}</style>
