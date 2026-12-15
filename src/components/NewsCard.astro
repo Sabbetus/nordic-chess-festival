@@ -45,6 +45,8 @@ const Content = variant === 'teaser' ? (await render(entry)).Content : null;
     -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
   }
   .featured .teaser { max-height: 15rem; font-size: 1rem; max-width: 42rem; }
+  /* The preview is text only: a picture (and its credit line) in the article would show as a cut-off strip under the fade. */
+  .teaser :global(p:has(> img)), .teaser :global(p:has(> img) + p:has(> em:only-child)) { display: none; }
   .teaser :global(*) { margin: 0; font-size: inherit; font-family: inherit; font-weight: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
   .teaser :global(p), .teaser :global(ul) { margin-bottom: 0.7em; }
   .teaser :global(h2) { color: var(--white); font-weight: 500; margin-top: 0.4em; margin-bottom: 0.2em; }

@@ -1,13 +1,24 @@
 // Keeps a heading on one line: it starts at the size the stylesheet gives it and is made smaller, if needed, until it fits.
-export function fitTitles(selector: string, minPx = 18): void {
+// A heading that would have to shrink a lot (a long title, a narrow phone) is not squeezed to an unreadable size: it keeps
+// its normal size and wraps onto more lines instead.
+export function fitTitles(selector: string, minPx = 18, minScale = 0.7): void {
   const els = [...document.querySelectorAll<HTMLElement>(selector)];
   const fit = () => {
     for (const el of els) {
       el.style.fontSize = '';
-      let size = parseFloat(getComputedStyle(el).fontSize);
-      while (el.scrollWidth > el.clientWidth + 0.5 && size > minPx) {
+      el.style.whiteSpace = '';
+      const normal = parseFloat(getComputedStyle(el).fontSize);
+      const floor = Math.max(minPx, normal * minScale);
+      let size = normal;
+      while (el.scrollWidth > el.clientWidth + 0.5 && size > floor) {
         size -= 1;
         el.style.fontSize = `${size}px`;
+      }
+      if (el.scrollWidth > el.clientWidth + 0.5) {
+        // Does not fit on one line even at the smallest allowed size.
+        el.style.fontSize = '';
+        el.style.whiteSpace = 'normal';
+        size = normal;
       }
       // The final size, for neighbours that line up with the heading (see NewsCard).
       el.parentElement?.style.setProperty('--fit-size', `${size}px`);
