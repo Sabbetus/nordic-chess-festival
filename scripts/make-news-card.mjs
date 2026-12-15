@@ -1,0 +1,51 @@
+// Makes the pictures for a news post on Instagram: typography only (no guest photo), so it cannot be mistaken for a guest introduction.
+//   public/social/news/<slug>.jpg         1080×1350 feed picture
+//   public/social/news/<slug>-story.jpg   1080×1920 story picture
+// Usage: node scripts/make-news-card.mjs <slug> "<headline>" "<second line>"
+// Needs Playwright with Chromium (run by hand, like make-social-cards.mjs).
+import { readFileSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+
+const root = resolve(import.meta.dirname, '..');
+const { chromium } = createRequire(import.meta.url)('playwright');
+const [slug, headline, second = ''] = process.argv.slice(2);
+if (!slug || !headline) { console.error('usage: node scripts/make-news-card.mjs <slug> "<headline>" "<second line>"'); process.exit(1); }
+const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'public/fonts', f)).toString('base64')}`;
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const out = join(root, 'public/social/news');
+mkdirSync(out, { recursive: true });
+
+const css = `
+@font-face{font-family:'Gilda Display';src:url(${font('gilda-display-latin.woff2')}) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:400;src:url(${font('dm-sans-v17-latin-regular.woff2')}) format('woff2')}
+@font-face{font-family:'DM Sans';font-weight:500;src:url(${font('dm-sans-v17-latin-500.woff2')}) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:var(--h);background:radial-gradient(ellipse at 80% 0%,#16222b 0,#0a0a0a 60%);color:#f4f4f4;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden}
+.top{position:absolute;left:64px;right:64px;top:var(--top);display:flex;justify-content:space-between;align-items:baseline}
+.brand{font-family:'Gilda Display',serif;font-size:38px}.brand b{font-weight:400;color:#7ec8e3}
+.date{font-weight:500;font-size:26px;letter-spacing:.14em;text-transform:uppercase}
+.main{position:absolute;left:64px;right:64px;top:var(--mt)}
+.kicker{display:inline-block;font-weight:500;font-size:30px;letter-spacing:.22em;text-transform:uppercase;color:#0a0a0a;background:#7ec8e3;padding:10px 22px;margin-bottom:44px}
+h1{font-family:'Gilda Display',serif;font-weight:400;font-size:112px;line-height:1.06;margin-bottom:36px}
+.second{font-size:46px;line-height:1.3;color:#d6d6d6;max-width:860px}
+.cta{position:absolute;left:64px;right:64px;bottom:var(--bottom)}
+.rule{height:2px;background:rgba(126,200,227,.5);margin-bottom:34px}
+.read{font-weight:500;font-size:44px;color:#7ec8e3;margin-bottom:12px}
+.where{font-size:30px;color:#bdbdbd}
+`;
+const html = (h, top, mt, bottom) => `<!doctype html><meta charset=utf-8><style>${css}:root{--h:${h}px;--top:${top}px;--mt:${mt}px;--bottom:${bottom}px}</style>
+<div class=top><div class=brand>Nordic <b>Chess</b> Festival</div><div class=date>12–20 June 2027</div></div>
+<div class=main><div class=kicker>News</div><h1>${esc(headline)}</h1>${second ? `<div class=second>${esc(second)}</div>` : ''}</div>
+<div class=cta><div class=rule></div><div class=read>Read the article: link in bio</div><div class=where>nordicchess.fi · Kangasala, Finland</div></div>`;
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+for (const [name, h, top, mt, bottom] of [[`${slug}.jpg`, 1350, 54, 250, 64], [`${slug}-story.jpg`, 1920, 260, 520, 330]]) {
+  await page.setViewportSize({ width: 1080, height: h });
+  await page.setContent(html(h, top, mt, bottom));
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(out, name), type: 'jpeg', quality: 90 });
+  console.log('made', name);
+}
+await browser.close();
