@@ -48,6 +48,8 @@ const news = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
+    /** Id of a guest whose picture is shown when the article is shared (/og/guests/<id>.jpg); without it the festival banner is used. */
+    shareGuest: z.string().optional(),
     placeholder: z.boolean().default(false),
   }),
 });

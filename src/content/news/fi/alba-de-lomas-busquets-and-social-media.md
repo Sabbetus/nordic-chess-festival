@@ -1,6 +1,7 @@
 ---
 title: Alba de Lomas Busquets liittyy festivaaliin, ja olemme nyt somessa
 date: 2026-12-15
+shareGuest: alba-de-lomas-busquets
 summary: "NCM Alba de Lomas Busquets, Katalonian shakkimestari ja suosittu shakin sisällöntuottaja, saapuu Nordic Chess Festivaliin kutsuvieraspelaajaksi. Festivaali on nyt myös sosiaalisessa mediassa: seuraa meitä ja auta levittämään sanaa."
 ---
 
