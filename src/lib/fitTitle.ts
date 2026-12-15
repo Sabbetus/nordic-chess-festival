@@ -1,24 +1,35 @@
-// Keeps a heading on one line: it starts at the size the stylesheet gives it and is made smaller, if needed, until it fits.
-// A heading that would have to shrink a lot (a long title, a narrow phone) is not squeezed to an unreadable size: it keeps
-// its normal size and wraps onto more lines instead.
+// Sets a heading at the size that needs the fewest lines. It starts at the size the stylesheet gives it. If it does not fit on one
+// line, it is made smaller (by at most 30 %, and never below minPx) as far as that saves lines, and then not any smaller than
+// needed: a title that cannot fit on one line still wraps, but over as few lines as possible and as large as that allows.
+
+/** The number of lines the text of a heading is laid out in. */
+function lineCount(el: HTMLElement): number {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const tops = [...range.getClientRects()].filter((r) => r.width > 0).map((r) => r.top).sort((a, b) => a - b);
+  if (!tops.length) return 1;
+  const gap = parseFloat(getComputedStyle(el).fontSize) * 0.5; // boxes on the same line differ by far less than that
+  let lines = 1;
+  for (let i = 1; i < tops.length; i++) if (tops[i] - tops[i - 1] > gap) lines++;
+  return lines;
+}
+
 export function fitTitles(selector: string, minPx = 18, minScale = 0.7): void {
   const els = [...document.querySelectorAll<HTMLElement>(selector)];
+  for (const el of els) el.dataset.fitTitle = ''; // other scripts that resize headings leave these alone
   const fit = () => {
     for (const el of els) {
       el.style.fontSize = '';
-      el.style.whiteSpace = '';
+      el.style.whiteSpace = 'normal'; // the stylesheet keeps titles on one line; here they may wrap
       const normal = parseFloat(getComputedStyle(el).fontSize);
       const floor = Math.max(minPx, normal * minScale);
+      el.style.fontSize = `${floor}px`;
+      const fewest = lineCount(el); // the fewest lines this title can be laid out in
       let size = normal;
-      while (el.scrollWidth > el.clientWidth + 0.5 && size > floor) {
+      el.style.fontSize = '';
+      while (size > floor && lineCount(el) > fewest) {
         size -= 1;
         el.style.fontSize = `${size}px`;
-      }
-      if (el.scrollWidth > el.clientWidth + 0.5) {
-        // Does not fit on one line even at the smallest allowed size.
-        el.style.fontSize = '';
-        el.style.whiteSpace = 'normal';
-        size = normal;
       }
       // The final size, for neighbours that line up with the heading (see NewsCard).
       el.parentElement?.style.setProperty('--fit-size', `${size}px`);

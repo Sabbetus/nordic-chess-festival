@@ -8,6 +8,7 @@ const MIN_SCALE = 0.75;
 function fit(): void {
   const phone = window.matchMedia(PHONE).matches;
   document.querySelectorAll<HTMLElement>('main h1, main h2').forEach((h) => {
+    if (h.dataset.fitTitle !== undefined) return; // sized by fitTitles (src/lib/fitTitle.ts)
     h.style.fontSize = '';
     if (!phone || !h.offsetParent) return;
     const cs = getComputedStyle(h);
