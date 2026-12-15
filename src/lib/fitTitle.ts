@@ -21,6 +21,7 @@ export function fitTitles(selector: string, minPx = 18, minScale = 0.7): void {
     for (const el of els) {
       el.style.fontSize = '';
       el.style.whiteSpace = 'normal'; // the stylesheet keeps titles on one line; here they may wrap
+      el.style.hyphens = 'manual'; // between words only: a title never breaks a word in two (the stylesheet hyphenates headings)
       const normal = parseFloat(getComputedStyle(el).fontSize);
       const floor = Math.max(minPx, normal * minScale);
       el.style.fontSize = `${floor}px`;
