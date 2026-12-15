@@ -35,6 +35,6 @@ A festival this new grows by word of mouth. If you see something you like, **sha
 
 See you in Kangasala,
 
-**Henry Brade**<br>
+Henry Brade<br>
 Chief Organizer<br>
 Nordic Chess Festival
