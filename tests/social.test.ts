@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPost, trimTo, trimClean, xLength, THREADS_LIMIT, X_LIMIT, type SocialGuest } from '../worker/social/text.ts';
-import { helsinki, runDaily, status } from '../worker/social/run.ts';
+import { announce, helsinki, runDaily, status } from '../worker/social/run.ts';
 import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
 import { setupTokens, xAuthorize, xConnect, xAccessToken, retry, api, ApiError } from '../worker/social/tokens.ts';
 import { timing, instagramStory, facebookStory } from '../worker/social/channels.ts';
@@ -288,4 +288,15 @@ test('Meta rate-limit answers are retried (the request was refused), everything 
   globalThis.fetch = (async () => { n++; return Response.json({ error: { message: 'rate limit', code: 4 } }, { status: 429 }); }) as typeof fetch;
   await assert.rejects(api('https://api.x.com/2/tweets'), ApiError);
   assert.equal(n, 1);
+});
+
+test('a one-off announcement posts once per channel, leaves the guest cycle alone and is not repeated by mistake', async () => {
+  await tokens();
+  const a = { slug: 'news-test', image: 'https://nordicchess.fi/social/guests/alba.jpg', story: 'https://nordicchess.fi/social/stories/alba.jpg', alt: 'Alba', long: 'Long https://nordicchess.fi/news/x/', instagram: 'Short\n\nLink in bio', threads: 'Threads text', channels: ['facebook', 'instagram'] as never };
+  const r = await announce(env, TEN, a);
+  assert.deepEqual(r.results?.map((x) => x.status), ['ok', 'ok']);
+  assert.match(r.results![0].detail, /^page_1, story fbstory_1/);
+  assert.equal((await getState(env.DB!)).nextIndex, 0);
+  const again = await announce(env, TEN, a);
+  assert.deepEqual(again.results?.map((x) => x.status), ['skipped', 'skipped']);
 });
