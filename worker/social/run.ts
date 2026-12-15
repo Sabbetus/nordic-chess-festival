@@ -1,7 +1,7 @@
 // The daily job: introduce the next guest on every enabled channel. It goes through the guests once (a "cycle") and then stops
 // until an organiser restarts it (set next_index back to 0 in the admin page).
 import type { Env } from '../types.ts';
-import { PUBLISH, configured, sleep, timing } from './channels.ts';
+import { PUBLISH, configured, facebookLink, sleep, threadsLink, timing } from './channels.ts';
 import { getState, log, recentLog, setState, CHANNELS } from './store.ts';
 import type { Channel } from './store.ts';
 import { refreshThreads } from './tokens.ts';
@@ -79,7 +79,7 @@ export async function status(env: Env, now: Date) {
   };
 }
 
-export interface Announcement { slug: string; image: string; story?: string; alt: string; long: string; instagram: string; threads: string; channels: Channel[]; again?: boolean }
+export interface Announcement { slug: string; image: string; story?: string; alt: string; long: string; instagram: string; threads: string; /** Facebook and Threads post the text with this link (a link card); Instagram posts the picture. */ link: string; channels: Channel[]; again?: boolean }
 
 /** One-off post (a news article, say) on Facebook, Instagram and Threads, separate from the daily guest cycle. Never posts the same slug twice on a channel unless `again` is set. */
 export async function announce(env: Env, now: Date, a: Announcement): Promise<RunResult> {
@@ -94,7 +94,7 @@ export async function announce(env: Env, now: Date, a: Announcement): Promise<Ru
     first = false;
     try {
       if (!(await configured(env, channel))) throw new Error('channel is not set up');
-      const id = await PUBLISH[channel](env, post);
+      const id = channel === 'facebook' ? await facebookLink(env, a.long, a.link) : channel === 'threads' ? await threadsLink(env, a.threads, a.link) : await PUBLISH[channel](env, post);
       results.push({ channel, status: 'ok', detail: id });
       await log(env.DB, now, post.slug, channel, 'ok', id);
     } catch (e) {

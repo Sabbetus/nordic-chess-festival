@@ -144,3 +144,28 @@ export async function configured(env: Env, channel: Channel): Promise<boolean> {
     case 'linkedin': return !!(env.LINKEDIN_ACCESS_TOKEN && env.LINKEDIN_ORG_ID);
   }
 }
+
+/** Facebook page post of a text with a link (Facebook shows the link's own preview card). */
+export async function facebookLink(env: Env, message: string, link: string): Promise<string> {
+  const token = await getToken(env.DB!, 'facebook_page'); const page = await getToken(env.DB!, 'facebook_page_id');
+  if (!token || !page) throw new ApiError('not set up (run setup)');
+  const r = await api(`${GRAPH}/${page.value}/feed`, form({ message, link, access_token: token.value }));
+  return String(r.id);
+}
+
+/** Threads post of a text with a link, shown as a link card. */
+export async function threadsLink(env: Env, text: string, link: string): Promise<string> {
+  const token = await getToken(env.DB!, 'threads'); const user = await getToken(env.DB!, 'threads_id');
+  if (!token || !user) throw new ApiError('not set up (run setup)');
+  const c = await api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'TEXT', text, link_attachment: link, topic_tag: THREADS_TOPIC, access_token: token.value }));
+  let ready = false;
+  for (let i = 0; i < timing.tries && !ready; i++) {
+    const s = await api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`);
+    if (s.status === 'FINISHED') { ready = true; continue; }
+    if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new ApiError(`Threads could not process the post (${s.status}${s.error_message ? `: ${s.error_message}` : ''})`);
+    await sleep(timing.poll);
+  }
+  if (!ready) throw new ApiError('Threads did not finish processing the post in time (not published)');
+  const r = await api(`${THREADS}/v1.0/${user.value}/threads_publish`, form({ creation_id: c.id, access_token: token.value }));
+  return String(r.id);
+}

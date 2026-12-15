@@ -57,6 +57,7 @@ beforeEach(() => {
   globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
     calls.push({ url, method: init?.method ?? 'GET', body: typeof init?.body === 'string' ? init.body : '' });
+    if (/\/feed$/.test(url)) return Response.json({ id: 'page_feed_1' });
     if (url.includes('/photo_stories')) return Response.json({ success: true, post_id: 'fbstory_1' });
     if (url.includes('/photos')) return Response.json({ id: 'p1', post_id: 'page_1' });
     if (url.includes('/media_publish')) return Response.json({ id: 'ig_1' });
@@ -292,11 +293,13 @@ test('Meta rate-limit answers are retried (the request was refused), everything 
 
 test('a one-off announcement posts once per channel, leaves the guest cycle alone and is not repeated by mistake', async () => {
   await tokens();
-  const a = { slug: 'news-test', image: 'https://nordicchess.fi/social/guests/alba.jpg', story: 'https://nordicchess.fi/social/stories/alba.jpg', alt: 'Alba', long: 'Long https://nordicchess.fi/news/x/', instagram: 'Short\n\nLink in bio', threads: 'Threads text', channels: ['facebook', 'instagram'] as never };
+  const a = { slug: 'news-test', image: 'https://nordicchess.fi/social/guests/alba.jpg', story: 'https://nordicchess.fi/social/stories/alba.jpg', alt: 'Alba', long: 'Long https://nordicchess.fi/news/x/', instagram: 'Short\n\nLink in bio', threads: 'Threads text', link: 'https://nordicchess.fi/news/x/', channels: ['facebook', 'instagram', 'threads'] as never };
   const r = await announce(env, TEN, a);
-  assert.deepEqual(r.results?.map((x) => x.status), ['ok', 'ok']);
-  assert.match(r.results![0].detail, /^page_1, story fbstory_1/);
+  assert.deepEqual(r.results?.map((x) => x.status), ['ok', 'ok', 'ok']);
+  assert.match(calls.find((c) => /\/feed$/.test(c.url))!.body, /link=https%3A%2F%2Fnordicchess\.fi%2Fnews%2Fx%2F/); // Facebook: text with a link, not a photo
+  assert.ok(!calls.some((c) => c.url.includes('/photos')));
+  assert.match(calls.find((c) => /\/threads$/.test(c.url))!.body, /media_type=TEXT.*link_attachment=/);
   assert.equal((await getState(env.DB!)).nextIndex, 0);
   const again = await announce(env, TEN, a);
-  assert.deepEqual(again.results?.map((x) => x.status), ['skipped', 'skipped']);
+  assert.deepEqual(again.results?.map((x) => x.status), ['skipped', 'skipped', 'skipped']);
 });
