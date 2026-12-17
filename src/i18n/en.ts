@@ -122,7 +122,7 @@ const en = {
       title: 'Stay in the loop.',
       text: 'New guests, practical information for players and news from the festival, straight to your inbox whenever there is something worth sharing.',
       cta: 'Subscribe',
-      note: 'No spam. Unsubscribe anytime.',
+      note: 'No spam.',
       emailLabel: 'Email address',
       emailPlaceholder: 'you@example.com',
       sending: 'Subscribing…',

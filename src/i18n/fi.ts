@@ -123,7 +123,7 @@ const fi: Messages = {
       title: 'Pysy mukana.',
       text: 'Uudet kutsuvieraat, käytännön tietoa pelaajille ja festivaalin uutiset suoraan sähköpostiisi aina, kun on jotain kerrottavaa.',
       cta: 'Tilaa',
-      note: 'Uutiskirje on englanninkielinen. Ei roskapostia. Voit perua tilauksen milloin tahansa.',
+      note: 'Uutiskirje on englanninkielinen. Ei roskapostia.',
       emailLabel: 'Sähköpostiosoite',
       emailPlaceholder: 'sinä@esimerkki.fi',
       sending: 'Tilataan…',
