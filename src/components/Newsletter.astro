@@ -106,6 +106,10 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '';
   .signup .hp { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
   .signup .status { flex-basis: 100%; min-height: 1.5em; margin: 0; font-size: var(--text-sm); color: var(--ice-bright); }
   .signup .status.bad { color: var(--danger); }
+  /* Empty, these take no room (the status line is only there for the messages, the bot check only shows itself when needed).
+     The status line stays in the page for screen readers, just out of the layout. */
+  .signup .turnstile:empty { display: none; }
+  .signup .status:empty { position: absolute; min-height: 0; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .follow { display: grid; justify-items: center; gap: var(--space-3); margin-top: var(--space-3); }
   .follow :global(.social) { justify-content: center; }
