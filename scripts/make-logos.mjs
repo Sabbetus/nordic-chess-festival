@@ -9,7 +9,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const fonts = fileURLToPath(new URL('../public/fonts/', import.meta.url));
 const OUT = fileURLToPath(new URL('../brand/logo/', import.meta.url));
-const SIZES = [3000, 1500, 600]; // widths in pixels
+const SIZES = [3000]; // widths in pixels (one file per variant)
 const BLACK = '#0a0a0a';
 // Embedded as a data URL: a file:// URL is not loaded from setContent pages.
 const FONT = (await readFile(fonts + 'gilda-display-latin.woff2')).toString('base64');
@@ -20,8 +20,6 @@ const VARIANTS = {
   'on-black': { text: '#f0ede8', accent: '#7ec8e3', bg: BLACK },
   // The ice blue is too pale on white (contrast 1.9:1), so this one uses a deeper blue from the same hue.
   'on-light-transparent': { text: BLACK, accent: '#1f7a9c', bg: null },
-  'white-transparent': { text: '#ffffff', accent: '#ffffff', bg: null },
-  'black-transparent': { text: BLACK, accent: BLACK, bg: null },
 };
 
 const html = (v) => `<!doctype html><meta charset="utf-8"><style>
@@ -49,7 +47,7 @@ for (const [name, v] of Object.entries(VARIANTS)) {
   for (const w of SIZES) {
     let img = sharp(masterPng).resize({ width: w, kernel: 'lanczos3' });
     if (v.bg) img = img.flatten({ background: v.bg });
-    const file = `nordic-chess-festival-logo_${name}_${w}w.png`;
+    const file = `nordic-chess-festival-logo_${name}.png`;
     const buf = await img.png({ compressionLevel: 9 }).toBuffer();
     await writeFile(OUT + file, buf);
     const { width, height } = await sharp(buf).metadata();
