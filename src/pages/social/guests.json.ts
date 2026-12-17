@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 export const GET: APIRoute = async () => {
   const guests = (await getCollection('guests'))
-    .filter((g) => !g.data.placeholder && existsSync(join(process.cwd(), 'public/social/guests', `${g.id}.jpg`)) && existsSync(join(process.cwd(), 'public/social/stories', `${g.id}.jpg`)))
+    .filter((g) => !g.data.placeholder && !g.data.socialSkip && existsSync(join(process.cwd(), 'public/social/guests', `${g.id}.jpg`)) && existsSync(join(process.cwd(), 'public/social/stories', `${g.id}.jpg`)))
     .sort((a, b) => a.data.order - b.data.order)
     .map((g) => ({
       slug: g.id,

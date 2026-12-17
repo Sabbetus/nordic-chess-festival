@@ -1,7 +1,7 @@
 // The daily job: introduce the next guest on every enabled channel. It goes through the guests once (a "cycle") and then stops
 // until an organiser restarts it (set next_index back to 0 in the admin page).
 import type { Env } from '../types.ts';
-import { PUBLISH, configured, sleep, timing } from './channels.ts';
+import { PUBLISH, configured, facebookLink, sleep, threadsLink, timing } from './channels.ts';
 import { getState, log, recentLog, setState, CHANNELS } from './store.ts';
 import type { Channel } from './store.ts';
 import { refreshThreads } from './tokens.ts';
@@ -77,4 +77,30 @@ export async function status(env: Env, now: Date) {
     state, now: helsinki(now), guests: guests.map((g, i) => ({ slug: g.slug, name: g.name, done: i < state.nextIndex })),
     next: post ? { slug: post.slug, name: post.name, image: post.image } : null, channels, log: await recentLog(db),
   };
+}
+
+export interface Announcement { slug: string; image: string; story?: string; alt: string; long: string; instagram: string; threads: string; /** Facebook and Threads post the text with this link (a link card); Instagram posts the picture. */ link: string; channels: Channel[]; again?: boolean }
+
+/** One-off post (a news article, say) on Facebook, Instagram and Threads, separate from the daily guest cycle. Never posts the same slug twice on a channel unless `again` is set. */
+export async function announce(env: Env, now: Date, a: Announcement): Promise<RunResult> {
+  if (!env.DB) return { skipped: 'no database' };
+  const post: Post = { slug: a.slug, name: a.slug, image: a.image, story: a.story ?? '', alt: a.alt, long: a.long, instagram: a.instagram, threads: a.threads, x: '' };
+  const done = new Set((await recentLog(env.DB, 200)).filter((r) => r.slug === a.slug && r.status === 'ok').map((r) => r.channel));
+  const results: NonNullable<RunResult['results']> = [];
+  let first = true;
+  for (const channel of a.channels) {
+    if (done.has(channel) && !a.again) { results.push({ channel, status: 'skipped', detail: 'already posted (use again to repeat)' }); continue; }
+    if (!first && (channel === 'instagram' || channel === 'threads')) await sleep(timing.gap);
+    first = false;
+    try {
+      if (!(await configured(env, channel))) throw new Error('channel is not set up');
+      const id = channel === 'facebook' ? await facebookLink(env, a.long, a.link) : channel === 'threads' ? await threadsLink(env, a.threads, a.link) : await PUBLISH[channel](env, post);
+      results.push({ channel, status: 'ok', detail: id });
+      await log(env.DB, now, post.slug, channel, 'ok', id);
+    } catch (e) {
+      results.push({ channel, status: 'error', detail: (e as Error).message });
+      await log(env.DB, now, post.slug, channel, 'error', (e as Error).message);
+    }
+  }
+  return { slug: post.slug, results };
 }

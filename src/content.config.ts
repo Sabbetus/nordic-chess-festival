@@ -36,6 +36,8 @@ const guests = defineCollection({
       links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
       /** Lower numbers are shown first. */
       order: z.number().default(100),
+      /** True to leave the guest out of the daily social media introductions (the guest stays everywhere else). Remove it to include the guest in the next round. */
+      socialSkip: z.boolean().default(false),
       /** True for dummy entries that must be replaced before launch. */
       placeholder: z.boolean().default(false),
     }),
@@ -48,6 +50,8 @@ const news = defineCollection({
     title: z.string(),
     date: z.coerce.date(),
     summary: z.string(),
+    /** Id of a guest whose picture is shown when the article is shared (/og/guests/<id>.jpg); without it the festival banner is used. */
+    shareGuest: z.string().optional(),
     placeholder: z.boolean().default(false),
   }),
 });

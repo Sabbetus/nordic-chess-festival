@@ -1,6 +1,7 @@
 ---
 title: Alba de Lomas Busquets joins the festival, and we are now on social media
 date: 2026-12-15
+shareGuest: alba-de-lomas-busquets
 summary: "WCM Alba de Lomas Busquets, the chess champion of Catalonia and a popular chess content creator, joins the Nordic Chess Festival as a guest player. The festival is also on social media now: follow us and help spread the word."
 ---
 
