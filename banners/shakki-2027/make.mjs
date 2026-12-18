@@ -31,7 +31,9 @@ const FI_TITLE = { GM: 'SM', IM: 'KvM', WGM: 'NSM', WIM: 'NKvM', FM: 'FM', WFM: 
 const VARIANT = process.argv[2] ?? '';
 const SUFFIX = VARIANT ? `-${VARIANT}` : '';
 const FIFTH = VARIANT === 'karttunen' ? 'mika-karttunen' : 'toivo-keinanen';
-const GUESTS = ['nigel-short', 'eric-rosen', 'tomi-nyback', 'bodhana-sivanandan', FIFTH, 'alba-de-lomas-busquets'].map((slug) => {
+// In the Karttunen variant Alba and Mika swap places (Alba in the middle of the bottom row, Mika last).
+const BOTTOM = VARIANT === 'karttunen' ? ['alba-de-lomas-busquets', FIFTH] : [FIFTH, 'alba-de-lomas-busquets'];
+const GUESTS = ['nigel-short', 'eric-rosen', 'tomi-nyback', 'bodhana-sivanandan', ...BOTTOM].map((slug) => {
   const g = parse(readFileSync(join(root, 'src/content/guests', `${slug}.yaml`), 'utf8'));
   const photo = `data:image/jpeg;base64,${readFileSync(join(root, 'src/assets/guests', `${slug}.jpg`)).toString('base64')}`;
   return { name: g.name, title: FI_TITLE[g.title] ?? g.title, fed: g.federation, tagline: g.tagline.fi, photo, pos: g.photoPosition ?? '50% 20%' };
