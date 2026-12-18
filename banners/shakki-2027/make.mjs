@@ -27,7 +27,11 @@ const font = (f) => `data:font/woff2;base64,${readFileSync(join(root, 'public/fo
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const FI_TITLE = { GM: 'SM', IM: 'KvM', WGM: 'NSM', WIM: 'NKvM', FM: 'FM', WFM: 'NFM', CM: 'CM', WCM: 'NCM' };
-const GUESTS = ['nigel-short', 'eric-rosen', 'tomi-nyback', 'bodhana-sivanandan', 'toivo-keinanen', 'alba-de-lomas-busquets'].map((slug) => {
+// Optional variant: `node make.mjs karttunen` puts Mika Karttunen in Toivo Keinänen's place and writes files with the suffix -karttunen.
+const VARIANT = process.argv[2] ?? '';
+const SUFFIX = VARIANT ? `-${VARIANT}` : '';
+const FIFTH = VARIANT === 'karttunen' ? 'mika-karttunen' : 'toivo-keinanen';
+const GUESTS = ['nigel-short', 'eric-rosen', 'tomi-nyback', 'bodhana-sivanandan', FIFTH, 'alba-de-lomas-busquets'].map((slug) => {
   const g = parse(readFileSync(join(root, 'src/content/guests', `${slug}.yaml`), 'utf8'));
   const photo = `data:image/jpeg;base64,${readFileSync(join(root, 'src/assets/guests', `${slug}.jpg`)).toString('base64')}`;
   return { name: g.name, title: FI_TITLE[g.title] ?? g.title, fed: g.federation, tagline: g.tagline.fi, photo, pos: g.photoPosition ?? '50% 20%' };
@@ -82,7 +86,7 @@ ${guides ? '<div class=guide>Osoite- ja viivakoodialue (arvio valokuvasta), täh
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
-for (const [file, guides] of [['shakki-takakansi-2027.png', false], ['shakki-takakansi-2027-esikatselu.png', true]]) {
+for (const [file, guides] of [[`shakki-takakansi-2027${SUFFIX}.png`, false], [`shakki-takakansi-2027${SUFFIX}-esikatselu.png`, true]]) {
   await page.setContent(html(guides));
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => { const h = document.querySelector('h1'), max = document.querySelector('.body').clientWidth - 112; let size = 44; while ([...h.querySelectorAll('span')].some((x) => x.getBoundingClientRect().width > max) && size > 18) h.style.fontSize = `${--size}px`; });
