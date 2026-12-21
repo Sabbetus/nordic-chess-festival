@@ -5,8 +5,8 @@ import type { D1Like, Env } from '../types.ts';
 import { ApiError } from './tokens.ts';
 
 const ACTOR = 'automation-lab~reddit-scraper';
-/** Each run looks at the last 13 hours (runs are 12 hours apart; the hour of overlap is harmless: a thread is stored once). */
-export const WINDOW = '13 hours';
+/** Each run looks at the last 7 hours (runs are 6 hours apart; the hour of overlap is harmless: a thread is stored once, but each post in the overlap is billed twice, so keep the window close to the interval). */
+export const WINDOW = '7 hours';
 
 export interface Search { name: string; input: Record<string, unknown> }
 
