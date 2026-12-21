@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-21",
+  "player": {
+    "name": "Firstname Lastname",
+    "born": "2000-01-31",
+    "citizenship": "Examplian",
+    "passport": "A1234567",
+    "residence": "Exampleland",
+    "fide": "1234567",
+    "pronouns": "he",
+    "minor": true
+  },
+  "companion": {
+    "name": "Companion Name",
+    "born": "1975-05-20",
+    "citizenship": "Examplian",
+    "passport": "B7654321",
+    "relation": "parent"
+  },
+  "signer": {
+    "name": "Henry Brade",
+    "title": "Chairman of the Board",
+    "contact": "henry@nordicchess.fi · +358 40 870 2233"
+  }
+}
