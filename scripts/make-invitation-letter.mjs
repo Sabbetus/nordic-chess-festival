@@ -1,5 +1,6 @@
 // Makes a visa invitation letter (A4 PDF, association letterhead) from a small JSON file.
 // Run: node scripts/make-invitation-letter.mjs letters/example.json [letters/out.pdf]
+// Optional "signature" in the signer block: path to a transparent PNG of the signature (keep it OUTSIDE the repo or in letters/).
 // Template data: templates/invitation-letter.example.json. Real letters hold passport numbers: keep them in letters/ (git-ignored), never commit.
 // Event dates, venue and organiser details come from src/data so the letter follows the site. Needs Playwright (Chromium).
 import { createRequire } from 'node:module';
@@ -42,6 +43,8 @@ const logo = (await readFile(root + 'brand/logo/nordic-chess-festival-logo_on-li
 const font = async (w) => (await readFile(`${root}public/fonts/dm-sans-v17-latin-${w}.woff2`)).toString('base64');
 const [dm4, dm5] = [await font('regular'), await font('500')];
 
+const sig = d.signer.signature ? (await readFile(d.signer.signature)).toString('base64') : null;
+
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:'DM Sans';font-weight:400;src:url(data:font/woff2;base64,${dm4}) format('woff2')}
 @font-face{font-family:'DM Sans';font-weight:500;src:url(data:font/woff2;base64,${dm5}) format('woff2')}
@@ -58,7 +61,8 @@ p{margin:0 0 5mm}
 b{font-weight:500}
 .who{margin-left:8mm}
 .sig{margin-top:22mm}
-.sig .space{height:18mm}
+.sig .space{height:18mm;position:relative}
+.sig .space img{position:absolute;left:0;bottom:3mm;height:15mm}
 </style>
 <div class="head"><img src="data:image/png;base64,${logo}">
 <div class="meta"><span>${esc(site.organiser)} · Business ID ${esc(site.businessId)}</span><span>${esc(site.email)} · nordicchess.fi</span></div></div>
@@ -71,7 +75,7 @@ b{font-weight:500}
 <p>to attend Nordic Chess Festival in ${esc(venue.city)}, ${esc(venue.country)}, on ${eventDates}.${accompany ? ' ' + accompany : ''}</p>
 ${d.companion ? `<p class="who">${person(d.companion)}.</p>` : ''}
 <p>Nordic Chess Festival is an international FIDE-rated chess tournament. The Main Event is a ${numberWords[rounds] ?? rounds}-round tournament played on ${eventDates} at ${esc(venue.name)}, ${esc(venue.street)}, ${esc(venue.city)}, ${esc(venue.country)}.</p>
-<div class="sig"><p>Sincerely,</p><div class="space"></div>
+<div class="sig"><p>Sincerely,</p><div class="space">${sig ? `<img src="data:image/png;base64,${sig}">` : ''}</div>
 <b>${esc(d.signer.name)}</b><br>${esc(d.signer.title)}<br>${esc(site.organiser)}<br>${esc(d.signer.contact)}</div>
 </div>`;
 
