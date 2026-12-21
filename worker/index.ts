@@ -6,8 +6,8 @@ import { finnishRedirect, isEnglishPage } from './lang.ts';
 
 /** Fires at 07:00 and 08:00 UTC: one of them is 10:00 in Finland whatever the season. */
 export const SOCIAL_CRON = '0 7,8 * * *';
-/** Every 12 hours: look for Reddit threads worth answering (07:20 and 19:20 Finnish winter time). */
-export const REDDIT_CRON = '20 5,17 * * *';
+/** Every 6 hours: look for Reddit threads worth answering (07:20, 13:20, 19:20 and 01:20 Finnish winter time). */
+export const REDDIT_CRON = '20 5,11,17,23 * * *';
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
