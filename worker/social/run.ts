@@ -25,6 +25,18 @@ export async function loadGuests(env: Env): Promise<SocialGuest[]> {
   return ((await res.json()) as { guests: SocialGuest[] }).guests;
 }
 
+/** The "potential match-up" posts (public/social/matchups.json, made by scripts/make-matchup-cards.mjs): the same text on every channel. */
+export interface Matchup { slug: string; name: string; image: string; story: string; alt: string; text: string }
+
+export async function loadMatchups(env: Env): Promise<Matchup[]> {
+  const url = `${SITE}/social/matchups.json`;
+  const res = env.ASSETS ? await env.ASSETS.fetch(new Request(url)) : await fetch(url);
+  if (!res.ok) throw new Error(`match-up list not found (${res.status})`);
+  return ((await res.json()) as { matchups?: Matchup[] }).matchups ?? [];
+}
+
+export const matchupPost = (m: Matchup): Post => ({ slug: m.slug, name: m.name, image: m.image, story: m.story, alt: m.alt, long: m.text, instagram: m.text, threads: m.text, x: m.text.replace(' at Nordic Chess Festival', '') /* X: 280 characters */ });
+
 export interface RunResult { skipped?: string; slug?: string; results?: { channel: string; status: string; detail: string }[]; note?: string }
 
 /** `force` is for an organiser pressing "post now": it ignores the time of day and the one-per-day rule. */
@@ -38,8 +50,11 @@ export async function runDaily(env: Env, now: Date, force = false): Promise<RunR
 
   const note = await refreshThreads(env, now);
   const guests = await loadGuests(env);
-  if (state.nextIndex >= guests.length) return { skipped: 'cycle complete (paused until restarted)', note: note ?? undefined };
-  const post = buildPost(guests[state.nextIndex]);
+  // Once every guest has been introduced the job goes on to the match-ups, one a day, then stops.
+  const matchups = state.nextIndex >= guests.length ? await loadMatchups(env).catch(() => [] as Matchup[]) : [];
+  const inMatchups = state.nextIndex >= guests.length;
+  if (inMatchups && state.matchupIndex >= matchups.length) return { skipped: 'cycle complete (paused until restarted)', note: note ?? undefined };
+  const post = inMatchups ? matchupPost(matchups[state.matchupIndex]) : buildPost(guests[state.nextIndex]);
 
   const results: NonNullable<RunResult['results']> = [];
   let first = true;
@@ -59,7 +74,7 @@ export async function runDaily(env: Env, now: Date, force = false): Promise<RunR
     }
   }
   // A live attempt uses up the guest's day, even if a channel failed: repeating could double-post on the others.
-  if (state.mode === 'live') { await setState(env.DB, 'next_index', String(state.nextIndex + 1)); await setState(env.DB, 'last_run_date', date); }
+  if (state.mode === 'live') { await setState(env.DB, inMatchups ? 'matchup_index' : 'next_index', String((inMatchups ? state.matchupIndex : state.nextIndex) + 1)); await setState(env.DB, 'last_run_date', date); }
   return { slug: post.slug, results, note: note ?? undefined };
 }
 
@@ -71,7 +86,8 @@ export async function status(env: Env, now: Date) {
   const state = await getState(db);
   const guests = await loadGuests(env).catch(() => [] as SocialGuest[]);
   const next = guests[state.nextIndex];
-  const post = next ? buildPost(next) : null;
+  const matchup = next ? undefined : (await loadMatchups(env).catch(() => [] as Matchup[]))[state.matchupIndex];
+  const post = next ? buildPost(next) : matchup ? matchupPost(matchup) : null;
   const channels = await Promise.all(CHANNELS.map(async (c) => ({ channel: c, configured: await configured(env, c), enabled: state.channels.includes(c), text: post ? textFor(c, post) : null })));
   return {
     state, now: helsinki(now), guests: guests.map((g, i) => ({ slug: g.slug, name: g.name, done: i < state.nextIndex })),

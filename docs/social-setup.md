@@ -48,7 +48,7 @@ Needs a 3-legged OAuth access token for a page admin, with the permission `w_org
 1. Push; the pictures and `/social/guests.json` go live with the site.
 2. Set the mode to **dry** and enable the channels (`POST /api/social/settings`). `GET /api/social` shows the picture and each channel's text for the next post.
 3. Run one post (`POST /api/social/run`) in mode **live** with only **one** channel enabled (Facebook first), and check the post. Then add the other channels one at a time.
-4. Set the mode to **live** with all channels enabled. From then on it posts every day at 10:00 Finnish time. After the last guest it stops by itself ("cycle complete").
+4. Set the mode to **live** with all channels enabled. From then on it posts every day at 10:00 Finnish time. After the last guest it goes on to the 16 "potential match-up" posts (`public/social/matchups.json`, pictures in `public/social/matchups/`, made by `scripts/make-matchup-cards.mjs`), one a day, then stops by itself ("cycle complete"). The match-up position is `matchup_index` (set it back to 0 in `social_state` to repeat them).
 5. To run the cycle again later: set `nextIndex` back to 0 in the settings.
 
 Facebook and Instagram also get a story (the 9:16 picture from `public/social/stories/`) with every post. A story that fails does not fail the post: the channel's result says "story FAILED" with the network's message. `POST /api/social/story` with `{"slug": "...", "channel": "instagram"}` (or `"facebook"`) publishes only the story of one guest, without moving the cycle.

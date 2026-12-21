@@ -4,7 +4,7 @@ export type Mode = 'off' | 'dry' | 'live';
 export const CHANNELS = ['facebook', 'instagram', 'threads', 'x', 'linkedin'] as const;
 export type Channel = (typeof CHANNELS)[number];
 
-export interface State { mode: Mode; channels: Channel[]; nextIndex: number; lastRunDate: string | null }
+export interface State { mode: Mode; channels: Channel[]; nextIndex: number; /** Which match-up post is next, once all guests have been introduced. */ matchupIndex: number; lastRunDate: string | null }
 
 export async function getState(db: D1Like): Promise<State> {
   const rows = (await db.prepare('SELECT key, value FROM social_state').all<{ key: string; value: string }>()).results;
@@ -14,6 +14,7 @@ export async function getState(db: D1Like): Promise<State> {
     mode: mode === 'dry' || mode === 'live' ? mode : 'off',
     channels: (m.get('channels') ?? '').split(',').filter((c): c is Channel => (CHANNELS as readonly string[]).includes(c)),
     nextIndex: Number(m.get('next_index') ?? 0) || 0,
+    matchupIndex: Number(m.get('matchup_index') ?? 0) || 0,
     lastRunDate: m.get('last_run_date') ?? null,
   };
 }
