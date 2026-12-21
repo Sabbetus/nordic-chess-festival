@@ -127,6 +127,32 @@ test('live: posts to each channel, advances once a day, then pauses after the cy
   assert.equal((await runDaily(env, new Date('2026-12-17T08:00:00Z'))).slug, 'nigel-short');
 });
 
+test('after the last guest the daily job goes on to the match-ups, one a day, then pauses', async () => {
+  await tokens();
+  const M = ['a', 'b'].map((k) => ({ slug: `matchup-${k}`, name: k, image: `https://nordicchess.fi/social/matchups/${k}.jpg`, story: `https://nordicchess.fi/social/matchups/${k}-story.jpg`, alt: k, text: `Potential match-up at Nordic Chess Festival: ${k}.\n\nWho do you think would win?` }));
+  env = { ...env, ASSETS: { fetch: async (r: Request) => new Response(JSON.stringify(r.url.endsWith('matchups.json') ? { matchups: M } : { guests: GUESTS })) } } as Env;
+  await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'facebook,instagram,threads'); await setState(env.DB!, 'next_index', String(GUESTS.length));
+  const r = await runDaily(env, TEN);
+  assert.equal(r.slug, 'matchup-a');
+  assert.deepEqual(r.results?.map((x) => `${x.channel}:${x.status}`), ['facebook:ok', 'instagram:ok', 'threads:ok']);
+  assert.ok(calls.some((c) => c.body.includes('social%2Fmatchups%2Fa-story.jpg'))); // the stories use the match-up's own picture
+  assert.equal((await getState(env.DB!)).matchupIndex, 1);
+  assert.equal((await getState(env.DB!)).nextIndex, GUESTS.length);
+  assert.equal((await runDaily(env, new Date('2026-12-14T08:30:00Z'))).skipped, 'already posted today');
+  assert.equal((await runDaily(env, new Date('2026-12-15T08:00:00Z'))).slug, 'matchup-b');
+  assert.match((await runDaily(env, new Date('2026-12-16T08:00:00Z'))).skipped ?? '', /cycle complete/);
+});
+
+test('every match-up text fits on X and has its pictures', async () => {
+  const { readFileSync, existsSync } = await import('node:fs');
+  const list = JSON.parse(readFileSync('public/social/matchups.json', 'utf8')).matchups as { image: string; story: string; text: string }[];
+  assert.equal(list.length, 16);
+  for (const m of list) {
+    assert.ok(xLength(m.text.replace(' at Nordic Chess Festival', '')) <= X_LIMIT, m.text);
+    for (const u of [m.image, m.story]) assert.ok(existsSync(u.replace('https://nordicchess.fi/', 'public/')), u);
+  }
+});
+
 test('a failing channel is logged, does not stop the others and does not leak tokens', async () => {
   await tokens();
   await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'x,facebook');
