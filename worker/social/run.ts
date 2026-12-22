@@ -5,7 +5,7 @@ import { PUBLISH, configured, facebookLink, sleep, threadsLink, timing } from '.
 import { getState, log, recentLog, setState, CHANNELS } from './store.ts';
 import type { Channel } from './store.ts';
 import { refreshThreads } from './tokens.ts';
-import { SITE, X_HANDLES, buildPost } from './text.ts';
+import { SITE, HANDLES, buildPost } from './text.ts';
 import type { Post, SocialGuest } from './text.ts';
 
 /** 10:00 in Finland is 07:00 UTC in summer and 08:00 UTC in winter, so the schedule fires at both and this decides. */
@@ -35,10 +35,13 @@ export async function loadMatchups(env: Env): Promise<Matchup[]> {
   return ((await res.json()) as { matchups?: Matchup[] }).matchups ?? [];
 }
 
-/** The X version: shorter first line (280 characters), and the guests' X accounts next to their names in the player lines. */
-export const matchupX = (text: string) => Object.entries(X_HANDLES).reduce((t, [name, handle]) => t.replace(`${name} (`, `${name} ${handle} (`), text.replace(' at Nordic Chess Festival', ''));
+/** The text with the guests' accounts on that network next to their names in the player lines. */
+const mention = (text: string, on: keyof typeof HANDLES) => Object.entries(HANDLES[on]).reduce((t, [name, handle]) => t.replace(`${name} (`, `${name} ${handle} (`), text);
+/** The X version also has a shorter first line (280 characters). */
+export const matchupX = (text: string) => mention(text.replace(' at Nordic Chess Festival', ''), 'x');
+export const matchupThreads = (text: string) => mention(text, 'threads');
 
-export const matchupPost = (m: Matchup): Post => ({ slug: m.slug, name: m.name, image: m.image, story: m.story, alt: m.alt, long: m.text, instagram: m.text, threads: m.text, x: matchupX(m.text) });
+export const matchupPost = (m: Matchup): Post => ({ slug: m.slug, name: m.name, image: m.image, story: m.story, alt: m.alt, long: m.text, instagram: m.text, threads: matchupThreads(m.text), x: matchupX(m.text) });
 
 export interface RunResult { skipped?: string; slug?: string; results?: { channel: string; status: string; detail: string }[]; note?: string }
 

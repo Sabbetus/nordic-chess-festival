@@ -4,8 +4,12 @@ export const SITE = 'https://nordicchess.fi';
 const EVENT = 'Join us in Kangasala in June!';
 const HASHTAGS = '#chess #NordicChessFestival';
 
-/** Guests' X accounts, mentioned in the X posts only. */
-export const X_HANDLES: Record<string, string> = { 'Eric Rosen': '@IM_Rosen' };
+/** Guests' accounts, mentioned next to their names on that network only (handles differ between networks). */
+export const HANDLES: { x: Record<string, string>; threads: Record<string, string> } = {
+  x: { 'Eric Rosen': '@IM_Rosen' },
+  threads: { 'Alexandra Prado': '@alexandra.chess' },
+};
+const tagged = (name: string, on: keyof typeof HANDLES) => (HANDLES[on][name] ? `${name} ${HANDLES[on][name]}` : name);
 
 export interface SocialGuest {
   slug: string;
@@ -73,11 +77,12 @@ export function buildPost(g: SocialGuest): Post {
   const long = `${head}${g.bio}${tail}`;
   const instagram = `${head}${g.bio}\n\n${EVENT}\n\nLink in bio\n\n${HASHTAGS}`; // links in captions are not clickable
 
-  const threadsRoom = THREADS_LIMIT - head.length - tail.length;
-  const threads = threadsRoom >= 80 ? `${head}${trimTo(g.bio, threadsRoom)}${tail}` : `${head.trimEnd()}${tail}`.slice(0, THREADS_LIMIT);
+  const threadsHead = head.replace(g.name, () => tagged(g.name, 'threads'));
+  const threadsRoom = THREADS_LIMIT - threadsHead.length - tail.length;
+  const threads = threadsRoom >= 80 ? `${threadsHead}${trimTo(g.bio, threadsRoom)}${tail}` : `${threadsHead.trimEnd()}${tail}`.slice(0, THREADS_LIMIT);
 
   // X: same shape as the other posts, the bio trimmed to what is left of the 280 characters.
-  const xStart = `Meet our guest: ${g.name}${X_HANDLES[g.name] ? ` ${X_HANDLES[g.name]}` : ''}\n\n${sentence(g.tagline)}\n\n`;
+  const xStart = `Meet our guest: ${tagged(g.name, 'x')}\n\n${sentence(g.tagline)}\n\n`;
   const xEnd = `\n\nLink in bio\n${HASHTAGS}`;
   const xRoom = X_LIMIT - xLength(xStart) - xLength(xEnd);
   const x = xRoom >= 40 ? `${xStart}${trimClean(g.bio, xRoom)}${xEnd}` : `${xStart.trimEnd()}${xEnd}`;
