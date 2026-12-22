@@ -52,7 +52,7 @@ let env: Env;
 
 beforeEach(() => {
   calls = [];
-  timing.poll = 0; timing.gap = 0; retry.delays = [0, 0, 0];
+  timing.poll = 0; timing.gap = 0; timing.publishWait = 0; retry.delays = [0, 0, 0];
   env = { DB: makeDb(), ASSETS: { fetch: async () => new Response(JSON.stringify({ guests: GUESTS })) } } as Env;
   globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -165,6 +165,19 @@ test('a failed channel can be sent again, once, without moving the cycle', async
   assert.equal((await retryChannel(env, TEN, 'nigel-short', 'threads')).results?.[0].status, 'ok');
   assert.equal((await retryChannel(env, TEN, 'nigel-short', 'threads')).skipped, 'already posted');
   assert.equal((await getState(env.DB!)).nextIndex, 1);
+});
+
+test('Threads publish is tried again when the prepared post is not found yet, and errors name the step', async () => {
+  await tokens();
+  await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'threads');
+  const ok = globalThis.fetch;
+  let misses = 1;
+  const missing = () => Response.json({ error: { message: 'The requested resource does not exist' } }, { status: 400 });
+  globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => (String(input).endsWith('/threads_publish') && misses-- > 0 ? missing() : ok(input, init))) as typeof fetch;
+  assert.equal((await runDaily(env, TEN)).results?.[0].status, 'ok');
+  misses = 99;
+  const r = await runDaily(env, new Date('2026-12-15T08:00:00Z'));
+  assert.match(r.results![0].detail, /^Threads publish: 400 The requested resource does not exist/);
 });
 
 test('a failing channel is logged, does not stop the others and does not leak tokens', async () => {

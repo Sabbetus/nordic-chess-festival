@@ -9,7 +9,7 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Tests turn the waiting off. */
 /** Threads allows one topic tag per post, sent in its own field. */
 export const THREADS_TOPIC = 'Chess';
-export const timing = { poll: 3000, tries: 20, /** Pause before Instagram and Threads, so Meta's calls are not all made in one burst. */ gap: 20_000 };
+export const timing = { poll: 3000, tries: 20, /** Threads sometimes cannot find a post it has just reported as ready: wait this long and publish it again. */ publishWait: 30_000, /** Pause before Instagram and Threads, so Meta's calls are not all made in one burst. */ gap: 20_000 };
 
 const form = (o: Record<string, string>) => ({ method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o).toString() });
 
@@ -65,20 +65,36 @@ export async function instagramStory(env: Env, post: Post): Promise<string> {
   return String(sr.id);
 }
 
+/** Names the step in an API error, since Meta's messages alone do not say which call was refused. */
+async function step<T>(name: string, call: Promise<T>): Promise<T> {
+  try { return await call; } catch (e) { throw e instanceof ApiError ? new ApiError(`${name}: ${e.message}`) : e; }
+}
+
+/** Publishes a prepared Threads post. Publishing the same prepared post again cannot make a second one. */
+async function threadsPublish(user: string, id: string, token: string): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return String((await api(`${THREADS}/v1.0/${user}/threads_publish`, form({ creation_id: id, access_token: token }))).id);
+    } catch (e) {
+      if (attempt >= 2 || !(e instanceof ApiError) || !e.message.includes('requested resource does not exist')) throw e instanceof ApiError ? new ApiError(`Threads publish: ${e.message}`) : e;
+      await sleep(timing.publishWait);
+    }
+  }
+}
+
 async function threads(env: Env, post: Post): Promise<string> {
   const token = await getToken(env.DB!, 'threads'); const user = await getToken(env.DB!, 'threads_id');
   if (!token || !user) throw new ApiError('not set up (run setup)');
-  const c = await api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'IMAGE', image_url: post.image, text: post.threads, alt_text: post.alt, topic_tag: THREADS_TOPIC, access_token: token.value }));
+  const c = await step('Threads create', api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'IMAGE', image_url: post.image, text: post.threads, alt_text: post.alt, topic_tag: THREADS_TOPIC, access_token: token.value })));
   let ready = false;
   for (let i = 0; i < timing.tries && !ready; i++) {
-    const s = await api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`);
+    const s = await step('Threads status', api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`));
     if (s.status === 'FINISHED') { ready = true; continue; }
     if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new ApiError(`Threads could not process the post (${s.status}${s.error_message ? `: ${s.error_message}` : ''})`);
     await sleep(timing.poll);
   }
   if (!ready) throw new ApiError('Threads did not finish processing the post in time (not published)');
-  const r = await api(`${THREADS}/v1.0/${user.value}/threads_publish`, form({ creation_id: c.id, access_token: token.value }));
-  return String(r.id);
+  return threadsPublish(user.value, c.id, token.value);
 }
 
 /** Read through the assets binding: the Worker cannot fetch its own public address (Cloudflare answers 522). */
@@ -157,15 +173,14 @@ export async function facebookLink(env: Env, message: string, link: string): Pro
 export async function threadsLink(env: Env, text: string, link: string): Promise<string> {
   const token = await getToken(env.DB!, 'threads'); const user = await getToken(env.DB!, 'threads_id');
   if (!token || !user) throw new ApiError('not set up (run setup)');
-  const c = await api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'TEXT', text, link_attachment: link, topic_tag: THREADS_TOPIC, access_token: token.value }));
+  const c = await step('Threads create', api(`${THREADS}/v1.0/${user.value}/threads`, form({ media_type: 'TEXT', text, link_attachment: link, topic_tag: THREADS_TOPIC, access_token: token.value })));
   let ready = false;
   for (let i = 0; i < timing.tries && !ready; i++) {
-    const s = await api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`);
+    const s = await step('Threads status', api(`${THREADS}/v1.0/${c.id}?${new URLSearchParams({ fields: 'status,error_message', access_token: token.value })}`));
     if (s.status === 'FINISHED') { ready = true; continue; }
     if (s.status === 'ERROR' || s.status === 'EXPIRED') throw new ApiError(`Threads could not process the post (${s.status}${s.error_message ? `: ${s.error_message}` : ''})`);
     await sleep(timing.poll);
   }
   if (!ready) throw new ApiError('Threads did not finish processing the post in time (not published)');
-  const r = await api(`${THREADS}/v1.0/${user.value}/threads_publish`, form({ creation_id: c.id, access_token: token.value }));
-  return String(r.id);
+  return threadsPublish(user.value, c.id, token.value);
 }
