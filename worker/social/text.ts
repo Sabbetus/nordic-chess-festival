@@ -5,9 +5,10 @@ const EVENT = 'Join us in Kangasala in June!';
 const HASHTAGS = '#chess #NordicChessFestival';
 
 /** Guests' accounts, mentioned next to their names on that network only (handles differ between networks). */
-export const HANDLES: { x: Record<string, string>; threads: Record<string, string> } = {
+export const HANDLES: Record<'x' | 'threads' | 'instagram', Record<string, string>> = {
   x: { 'Eric Rosen': '@IM_Rosen' },
-  threads: { 'Alexandra Prado': '@alexandra.chess' },
+  threads: { 'Alexandra Prado': '@alexandra.chess', 'Eric Rosen': '@iamericrosen' },
+  instagram: { 'Alexandra Prado': '@alexandra.chess', 'Eric Rosen': '@iamericrosen', 'Alba de Lomas Busquets': '@albadelomass' },
 };
 const tagged = (name: string, on: keyof typeof HANDLES) => (HANDLES[on][name] ? `${name} ${HANDLES[on][name]}` : name);
 
@@ -75,7 +76,7 @@ export function buildPost(g: SocialGuest): Post {
   const head = `Meet our guest: ${g.name}\n\n${sentence(g.tagline)}\n\n`;
   const tail = `\n\n${EVENT}\n\n${SITE}`;
   const long = `${head}${g.bio}${tail}`;
-  const instagram = `${head}${g.bio}\n\n${EVENT}\n\nLink in bio\n\n${HASHTAGS}`; // links in captions are not clickable
+  const instagram = `${head.replace(g.name, () => tagged(g.name, 'instagram'))}${g.bio}\n\n${EVENT}\n\nLink in bio\n\n${HASHTAGS}`; // links in captions are not clickable
 
   const threadsHead = head.replace(g.name, () => tagged(g.name, 'threads'));
   const threadsRoom = THREADS_LIMIT - threadsHead.length - tail.length;

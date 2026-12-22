@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPost, trimTo, trimClean, xLength, THREADS_LIMIT, X_LIMIT, type SocialGuest } from '../worker/social/text.ts';
-import { announce, helsinki, retryChannel, matchupThreads, matchupX, runDaily, status } from '../worker/social/run.ts';
+import { announce, helsinki, retryChannel, matchupInstagram, matchupThreads, matchupX, runDaily, status } from '../worker/social/run.ts';
 import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
 import { setupTokens, xAuthorize, xConnect, xAccessToken, retry, api, ApiError } from '../worker/social/tokens.ts';
 import { timing, instagramStory, facebookStory } from '../worker/social/channels.ts';
@@ -154,6 +154,10 @@ test('every match-up text fits on X and has its pictures', async () => {
     const t = matchupThreads(m.text);
     assert.ok(t.length <= THREADS_LIMIT, t);
     assert.equal(t.includes('@alexandra.chess'), m.text.includes('Alexandra Prado'), t);
+    assert.equal(t.includes('@iamericrosen'), m.text.includes('Eric Rosen'), t);
+    const ig = matchupInstagram(m.text);
+    assert.equal(ig.includes('@iamericrosen'), m.text.includes('Eric Rosen'), ig);
+    assert.equal(ig.includes('@albadelomass'), m.text.includes('Alba de Lomas'), ig);
     for (const u of [m.image, m.story]) assert.ok(existsSync(u.replace('https://nordicchess.fi/', 'public/')), u);
   }
 });

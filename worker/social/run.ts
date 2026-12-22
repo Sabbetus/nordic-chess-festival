@@ -40,8 +40,9 @@ const mention = (text: string, on: keyof typeof HANDLES) => Object.entries(HANDL
 /** The X version also has a shorter first line (280 characters). */
 export const matchupX = (text: string) => mention(text.replace(' at Nordic Chess Festival', ''), 'x');
 export const matchupThreads = (text: string) => mention(text, 'threads');
+export const matchupInstagram = (text: string) => mention(text, 'instagram');
 
-export const matchupPost = (m: Matchup): Post => ({ slug: m.slug, name: m.name, image: m.image, story: m.story, alt: m.alt, long: m.text, instagram: m.text, threads: matchupThreads(m.text), x: matchupX(m.text) });
+export const matchupPost = (m: Matchup): Post => ({ slug: m.slug, name: m.name, image: m.image, story: m.story, alt: m.alt, long: m.text, instagram: matchupInstagram(m.text), threads: matchupThreads(m.text), x: matchupX(m.text) });
 
 export interface RunResult { skipped?: string; slug?: string; results?: { channel: string; status: string; detail: string }[]; note?: string }
 
