@@ -78,6 +78,29 @@ export async function runDaily(env: Env, now: Date, force = false): Promise<RunR
   return { slug: post.slug, results, note: note ?? undefined };
 }
 
+/** Sends one already-attempted post again on a single channel, without moving the cycle. Only a post whose latest attempts on that
+ *  channel failed: one that never ran or already went out is refused, so this cannot post anything twice. */
+export async function retryChannel(env: Env, now: Date, slug: string, channel: Channel): Promise<RunResult> {
+  if (!env.DB) return { skipped: 'no database' };
+  const tries = (await recentLog(env.DB, 200)).filter((r) => r.slug === slug && r.channel === channel && r.status !== 'dry');
+  if (!tries.length) return { skipped: 'no failed attempt to retry' };
+  if (tries.some((r) => r.status === 'ok')) return { skipped: 'already posted' };
+  const matchup = (await loadMatchups(env).catch(() => [] as Matchup[])).find((m) => m.slug === slug);
+  const guest = matchup ? undefined : (await loadGuests(env)).find((g) => g.slug === slug);
+  const post = matchup ? matchupPost(matchup) : guest ? buildPost(guest) : null;
+  if (!post) return { skipped: 'unknown post' };
+  await refreshThreads(env, now);
+  try {
+    if (!(await configured(env, channel))) throw new Error('channel is not set up');
+    const id = await PUBLISH[channel](env, post);
+    await log(env.DB, now, slug, channel, 'ok', id);
+    return { slug, results: [{ channel, status: 'ok', detail: id }] };
+  } catch (e) {
+    await log(env.DB, now, slug, channel, 'error', (e as Error).message);
+    return { slug, results: [{ channel, status: 'error', detail: (e as Error).message }] };
+  }
+}
+
 export const textFor = (channel: Channel, post: Post) => (channel === 'x' ? post.x : channel === 'threads' ? post.threads : channel === 'instagram' ? post.instagram : post.long);
 
 /** What the admin page shows: settings, what is set up, the next post as each channel would get it, and the recent attempts. */

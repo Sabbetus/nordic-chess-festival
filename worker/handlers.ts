@@ -9,8 +9,9 @@ import { isBlockedFederation } from '../src/data/federations.ts';
 import { fideListInfo, lookupFide } from './fide.ts';
 import type { Env } from './types.ts';
 import { CHANNELS, log, setState } from './social/store.ts';
+import type { Channel } from './social/store.ts';
 import { ApiError, setupTokens, xAuthorize, xConnect } from './social/tokens.ts';
-import { announce, loadGuests, runDaily, status as socialStatus } from './social/run.ts';
+import { announce, loadGuests, retryChannel, runDaily, status as socialStatus } from './social/run.ts';
 import { buildPost } from './social/text.ts';
 import { SEARCHES, inbox as redditInbox, mark as redditMark, normalise, runActor, scan as redditScan } from './social/reddit.ts';
 import { facebookStory, instagramStory } from './social/channels.ts';
@@ -359,6 +360,12 @@ export async function handleSocial(request: Request, env: Env): Promise<Response
     if (!guest || (channel !== 'instagram' && channel !== 'facebook')) return json({ error: 'bad_request' }, 400);
     try { return json({ slug: guest.slug, channel, story: await (channel === 'facebook' ? facebookStory : instagramStory)(env, buildPost(guest)) }); }
     catch (e) { if (e instanceof ApiError) return json({ error: e.message }, 400); throw e; }
+  }
+  if (url.pathname === '/api/social/retry') {
+    // One failed post again on one channel: { slug, channel }. Does not move the cycle.
+    const b = (await request.json().catch(() => null)) as { slug?: unknown; channel?: unknown } | null;
+    if (typeof b?.slug !== 'string' || !(CHANNELS as readonly unknown[]).includes(b.channel)) return json({ error: 'bad_request' }, 400);
+    return json(await retryChannel(env, now, b.slug, b.channel as Channel));
   }
   if (url.pathname === '/api/social/run') return json(await runDaily(env, now, true));
   if (url.pathname === '/api/social/settings') {

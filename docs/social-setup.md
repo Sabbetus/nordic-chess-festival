@@ -55,7 +55,7 @@ Facebook and Instagram also get a story (the 9:16 picture from `public/social/st
 
 The job pauses 20 seconds before Instagram and before Threads, so Meta's calls are not all made in one burst. If Meta answers a call with its own rate-limit error ("Application request limit reached" and similar), the call is retried after 15, 45 and 90 seconds: that answer means the request was refused and nothing was created, so it cannot post twice. No other kind of failure (timeouts, server errors, other refusals) is ever retried automatically.
 
-If one channel fails, the others still post and the failure is listed in the `log` of `GET /api/social` with the network's message. A failed channel is not retried that day (a retry could double-post elsewhere); use `/run` after fixing it only if you first move the cycle back one guest.
+If one channel fails, the others still post and the failure is listed in the `log` of `GET /api/social` with the network's message. A failed channel is not retried automatically. After checking on the network that the post really is missing, `POST /api/social/retry` with `{"slug": "...", "channel": "threads"}` sends that one post again on that channel only (refused if it already went out there); the cycle does not move. Do not use `/run` for this: it posts the next one on every channel.
 
 ## Re-making the pictures
 

@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPost, trimTo, trimClean, xLength, THREADS_LIMIT, X_LIMIT, type SocialGuest } from '../worker/social/text.ts';
-import { announce, helsinki, runDaily, status } from '../worker/social/run.ts';
+import { announce, helsinki, retryChannel, runDaily, status } from '../worker/social/run.ts';
 import { getState, setState, saveToken, getToken } from '../worker/social/store.ts';
 import { setupTokens, xAuthorize, xConnect, xAccessToken, retry, api, ApiError } from '../worker/social/tokens.ts';
 import { timing, instagramStory, facebookStory } from '../worker/social/channels.ts';
@@ -151,6 +151,20 @@ test('every match-up text fits on X and has its pictures', async () => {
     assert.ok(xLength(m.text.replace(' at Nordic Chess Festival', '')) <= X_LIMIT, m.text);
     for (const u of [m.image, m.story]) assert.ok(existsSync(u.replace('https://nordicchess.fi/', 'public/')), u);
   }
+});
+
+test('a failed channel can be sent again, once, without moving the cycle', async () => {
+  await tokens();
+  await setState(env.DB!, 'mode', 'live'); await setState(env.DB!, 'channels', 'facebook,threads');
+  const ok = globalThis.fetch;
+  globalThis.fetch = (async (input: Request | string | URL, init?: RequestInit) => (String(input).endsWith('/threads') ? Response.json({ error: { message: 'gone' } }, { status: 400 }) : ok(input, init))) as typeof fetch;
+  await runDaily(env, TEN);
+  assert.equal((await retryChannel(env, TEN, 'alba', 'threads')).skipped, 'no failed attempt to retry');
+  assert.equal((await retryChannel(env, TEN, 'nigel-short', 'facebook')).skipped, 'already posted');
+  globalThis.fetch = ok;
+  assert.equal((await retryChannel(env, TEN, 'nigel-short', 'threads')).results?.[0].status, 'ok');
+  assert.equal((await retryChannel(env, TEN, 'nigel-short', 'threads')).skipped, 'already posted');
+  assert.equal((await getState(env.DB!)).nextIndex, 1);
 });
 
 test('a failing channel is logged, does not stop the others and does not leak tokens', async () => {
