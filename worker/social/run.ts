@@ -5,7 +5,7 @@ import { PUBLISH, configured, facebookLink, sleep, threadsLink, timing } from '.
 import { getState, log, recentLog, setState, CHANNELS } from './store.ts';
 import type { Channel } from './store.ts';
 import { refreshThreads } from './tokens.ts';
-import { SITE, buildPost } from './text.ts';
+import { SITE, X_HANDLES, buildPost } from './text.ts';
 import type { Post, SocialGuest } from './text.ts';
 
 /** 10:00 in Finland is 07:00 UTC in summer and 08:00 UTC in winter, so the schedule fires at both and this decides. */
@@ -35,7 +35,10 @@ export async function loadMatchups(env: Env): Promise<Matchup[]> {
   return ((await res.json()) as { matchups?: Matchup[] }).matchups ?? [];
 }
 
-export const matchupPost = (m: Matchup): Post => ({ slug: m.slug, name: m.name, image: m.image, story: m.story, alt: m.alt, long: m.text, instagram: m.text, threads: m.text, x: m.text.replace(' at Nordic Chess Festival', '') /* X: 280 characters */ });
+/** The X version: shorter first line (280 characters), and the guests' X accounts next to their names in the player lines. */
+export const matchupX = (text: string) => Object.entries(X_HANDLES).reduce((t, [name, handle]) => t.replace(`${name} (`, `${name} ${handle} (`), text.replace(' at Nordic Chess Festival', ''));
+
+export const matchupPost = (m: Matchup): Post => ({ slug: m.slug, name: m.name, image: m.image, story: m.story, alt: m.alt, long: m.text, instagram: m.text, threads: m.text, x: matchupX(m.text) });
 
 export interface RunResult { skipped?: string; slug?: string; results?: { channel: string; status: string; detail: string }[]; note?: string }
 

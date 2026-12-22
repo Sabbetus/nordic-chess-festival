@@ -4,6 +4,9 @@ export const SITE = 'https://nordicchess.fi';
 const EVENT = 'Join us in Kangasala in June!';
 const HASHTAGS = '#chess #NordicChessFestival';
 
+/** Guests' X accounts, mentioned in the X posts only. */
+export const X_HANDLES: Record<string, string> = { 'Eric Rosen': '@IM_Rosen' };
+
 export interface SocialGuest {
   slug: string;
   name: string;
@@ -74,7 +77,7 @@ export function buildPost(g: SocialGuest): Post {
   const threads = threadsRoom >= 80 ? `${head}${trimTo(g.bio, threadsRoom)}${tail}` : `${head.trimEnd()}${tail}`.slice(0, THREADS_LIMIT);
 
   // X: same shape as the other posts, the bio trimmed to what is left of the 280 characters.
-  const xStart = `Meet our guest: ${g.name}\n\n${sentence(g.tagline)}\n\n`;
+  const xStart = `Meet our guest: ${g.name}${X_HANDLES[g.name] ? ` ${X_HANDLES[g.name]}` : ''}\n\n${sentence(g.tagline)}\n\n`;
   const xEnd = `\n\nLink in bio\n${HASHTAGS}`;
   const xRoom = X_LIMIT - xLength(xStart) - xLength(xEnd);
   const x = xRoom >= 40 ? `${xStart}${trimClean(g.bio, xRoom)}${xEnd}` : `${xStart.trimEnd()}${xEnd}`;
