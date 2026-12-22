@@ -123,7 +123,7 @@ for (const [i, [a, b]] of PAIRS.entries()) {
   }
   const line = (g) => `${g.name} (${g.title}, ${g.fed}, FIDE ${g.rating}): ${INTRO[g.slug]}.`;
   const base = `${String(i + 1).padStart(2, '0')}-${a}-vs-${b}`;
-  const text = `Potential match-up at Nordic Chess Festival: ${A.name} vs ${B.name}.\n\n${line(A)}\n${line(B)}\n\nWho do you think would win?`;
+  const text = `Potential match-up at Nordic Chess Festival: ${A.name} vs ${B.name}.\n\n${line(A)}\n\n${line(B)}\n\nWho do you think would win?`;
   entries.push({ slug: `matchup-${base}`, name: `${A.name} vs ${B.name}`, image: `https://nordicchess.fi/social/matchups/${base}.jpg`, story: `https://nordicchess.fi/social/matchups/${base}-story.jpg`, alt: `Potential match-up: ${A.name} vs ${B.name}, guests at the Nordic Chess Festival`, text });
 }
 writeFileSync(join(root, 'public/social/matchups.json'), `${JSON.stringify({ matchups: entries }, null, 2)}\n`);
