@@ -69,7 +69,7 @@ const call = (path: string, init: RequestInit = {}, token = KEY) => handleSocial
 
 test('the Reddit endpoints need the social key; test is capped and does not store; the inbox is read with GET', async () => {
   assert.equal((await call('/api/social/reddit/inbox', {}, 'wrong'.repeat(10))).status, 401);
-  const t = await call('/api/social/reddit/test', { method: 'POST', body: JSON.stringify({ name: 'chess', max: 999 }) });
+  const t = await call('/api/social/reddit/test', { method: 'POST', body: JSON.stringify({ name: 'chessbeginners', max: 999 }) });
   assert.equal(t.status, 200);
   const tj = await t.json() as any;
   assert.equal(tj.input.maxPostsPerSource, 25);
