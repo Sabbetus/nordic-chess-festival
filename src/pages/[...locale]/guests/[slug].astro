@@ -36,7 +36,7 @@ const jobTitles: Record<string, string> = {
 };
 const jobTitlesFi: Record<string, string> = {
   GM: "Shakin suurmestari", WGM: "Shakin naisten suurmestari", IM: "Shakin kansainvälinen mestari", WIM: "Shakin naisten kansainvälinen mestari",
-  FM: "Shakin FIDE-mestari", WFM: "Shakin naisten FIDE-mestari", CM: "Shakin ehdokasmestari", WCM: "Shakin naisten ehdokasmestari",
+  FM: "Shakin FIDE-mestari", WFM: "Shakin naisten FIDE-mestari", CM: "Shakin mestariehdokas", WCM: "Shakin naisten mestariehdokas",
 };
 const jobTitle = lang === "fi"
   ? [d.title ? jobTitlesFi[d.title] : undefined, d.kind === "creator" ? "shakin sisällöntuottaja" : undefined].filter(Boolean).join(" ja ")

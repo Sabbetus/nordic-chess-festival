@@ -9,7 +9,7 @@ Ensimmäinen Nordic Chess Festival pelataan **12.–20.6.2027** Kangasala Areena
 
 ## Uusi vieras: NCM Alba de Lomas Busquets
 
-Tervetuloa **Alba de Lomas Busquets**. Hän on naisten ehdokasmestari Argentonasta Barcelonan läheltä ja Katalonian shakkimestari.
+Tervetuloa **Alba de Lomas Busquets**. Hän on naisten mestariehdokas Argentonasta Barcelonan läheltä ja Katalonian shakkimestari.
 
 ![Alba de Lomas Busquets hymyilee kameralle siirtäessään valkoista kuningasta laudalla](/newsletter/alba-de-lomas.jpg)
 
